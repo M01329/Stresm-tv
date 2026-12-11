@@ -20,7 +20,7 @@ jobs:
     outputs:
       ok: ${{ steps.c.outputs.ok }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: c
         run: |
           owner="${GITHUB_REPOSITORY%%/*}"; repo="${GITHUB_REPOSITORY#*/}"
@@ -45,7 +45,7 @@ jobs:
     needs: redeploy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check again after republishing
         id: c
         run: |
