@@ -54,6 +54,9 @@ var CONFIG = {
      No personal data. The checker bot reads these (see server/worker.js). */
   REPORT_URL: "",         // e.g. "https://your-domain.com/streamtv/report"
 
+  // The video guide (menu › Video guide, and Settings), streamed from your website
+  GUIDE_URL: "https://m01329.github.io/Stresm-tv/guide/StreamTV-guide.mp4",
+
   // Allow viewers to add a playlist from their own legal TV provider
   OWN_PLAYLIST_ENABLED: true,
 

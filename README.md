@@ -20,6 +20,11 @@ One-time setup:
 
 To add or change channels, edit `www/channels/<country>.m3u` on GitHub. The bot checks the channels, publishes them, and every TV app picks them up the next time it starts.
 
+## Video guide
+A 2½-minute guide showing StreamTV on a TV, step by step with the remote: `website/guide/StreamTV-guide.mp4`.
+- **On the website:** the "Video guide" section, with a list of the 14 steps that jumps to each one.
+- **In the app:** **▶ Video guide** in the menu, and **Settings › Video guide › Play**. OK pauses, ◀ ▶ skip 10 seconds, Back closes it. New viewers get a tip about it after the first setup. The app streams it from `GUIDE_URL` in `www/js/countries.js`, which is your website.
+
 ## How the app stays legal in each country
 | Rule | Where to set it |
 |---|---|

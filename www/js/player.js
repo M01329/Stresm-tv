@@ -68,7 +68,7 @@ var Player = (function () {
       webapis.avplay.setListener({
         onbufferingstart: function () { emit("buffering", true); },
         onbufferingcomplete: function () { clearTimeout(timeoutId); emit("buffering", false); },
-        onstreamcompleted: function () { fail(my, "The stream ended."); },
+        onstreamcompleted: function () { if (current && current.isVideo) { clearTimeout(timeoutId); emit("ended"); } else fail(my, "The stream ended."); },
         onerror: function (e) { clearTimeout(timeoutId); fail(my, describeError(e)); },
         onevent: function () {}
       });
@@ -88,6 +88,7 @@ var Player = (function () {
     var my = attempt;
     htmlEl.classList.add("active");
     htmlEl.onplaying = function () { clearTimeout(timeoutId); emit("buffering", false); emit("playing"); };
+    htmlEl.onended = function () { if (my === attempt) emit(current && current.isVideo ? "ended" : "error", "The stream ended."); };
     htmlEl.onwaiting = function () { emit("buffering", true); };
     htmlEl.onerror = function () { clearTimeout(timeoutId); fail(my, describeError(htmlEl.error && htmlEl.error.code === 4 ? "UNSUPPORTED" : "CONNECTION")); };
     var isHls = /\.m3u8(\?|$)/i.test(ch.url);
@@ -144,6 +145,22 @@ var Player = (function () {
     document.body.classList.remove("playing");
   }
 
+  // Skip forward/back in a video (used by the video guide)
+  function seek(seconds) {
+    if (hasAvPlay) {
+      try { if (seconds > 0) webapis.avplay.jumpForward(seconds * 1000); else webapis.avplay.jumpBackward(-seconds * 1000); } catch (e) {}
+    } else {
+      try { htmlEl.currentTime = Math.max(0, Math.min((htmlEl.duration || 1e9) - 1, htmlEl.currentTime + seconds)); } catch (e) {}
+    }
+  }
+
+  function position() {
+    try {
+      if (hasAvPlay) return { now: webapis.avplay.getCurrentTime() / 1000, total: webapis.avplay.getDuration() / 1000 };
+      return { now: htmlEl.currentTime || 0, total: htmlEl.duration || 0 };
+    } catch (e) { return { now: 0, total: 0 }; }
+  }
+
   function togglePause() {
     if (hasAvPlay) {
       try {
@@ -165,5 +182,5 @@ var Player = (function () {
     if (document.hidden) { attempt++; stop(); emit("suspended"); }
   });
 
-  return { on: on, play: play, currentLink: function () { return linkIdx; }, stop: function () { attempt++; stop(); }, togglePause: togglePause, isNative: !!hasAvPlay };
+  return { on: on, play: play, currentLink: function () { return linkIdx; }, stop: function () { attempt++; stop(); }, togglePause: togglePause, seek: seek, position: position, isNative: !!hasAvPlay };
 })();

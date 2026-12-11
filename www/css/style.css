@@ -184,3 +184,10 @@ body.playing #av-player.active, body.playing #html-player.active { display: bloc
 .country-card.locked { opacity: .35; }
 .country-card.detected .code::after { content: ""; }
 .region-note { color: #ff8a95; font-size: 26px; margin-top: -18px; margin-bottom: 24px; }
+
+/* ---------- video guide ---------- */
+.guide-bar { position: absolute; left: 80px; right: 80px; bottom: 30px; display: flex; align-items: center; gap: 24px; font-size: 26px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.8); transition: opacity .3s; }
+.guide-bar.faded { opacity: 0; }
+.gb-track { flex: 1; height: 10px; border-radius: 5px; background: rgba(255,255,255,.3); overflow: hidden; }
+.gb-track i { display: block; height: 100%; width: 0; background: #ff4d5e; }
+.cat-item.guide-item .label::before { content: ""; }

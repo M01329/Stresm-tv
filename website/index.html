@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StreamTV – live TV from your own country</title>
-<meta name="claude:search" content="Website for StreamTV, a live TV app for Samsung, LG, Android TV and Fire TV. Visitors pick any country to see its TV channels and which ones are approved in the app, then follow install steps and get help. Clean white, grey and red design with illustrated TV screens and a pattern of TVs, remotes and satellite dishes in the background.">
+<meta name="claude:search" content="Website for StreamTV, a live TV app for Samsung, LG, Android TV and Fire TV. Visitors pick any country to see its TV channels and which ones are approved in the app, then watch a video guide of the app on a TV, follow install steps and get help. Clean white, grey and red design with illustrated TV screens and a pattern of TVs, remotes and satellite dishes in the background.">
 <meta name="description" content="Find the live channels that are legal to watch in your country, on your Samsung, LG, Android TV or Fire TV.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@ a{color:inherit}
 </style>
 <header class="top"><div class="wrap">
   <a class="logo" href="#top">Stream<span>TV</span></a>
-  <nav aria-label="Main"><a href="#channels">Channels</a><a href="#dir">All TV channels</a><a href="#how">How it works</a><a href="#install">Install</a><a href="#help">Help</a><a href="#privacy">Privacy</a></nav>
+  <nav aria-label="Main"><a href="#channels">Channels</a><a href="#dir">All TV channels</a><a href="#how">How it works</a><a href="#guide">Video guide</a><a href="#install">Install</a><a href="#help">Help</a><a href="#privacy">Privacy</a></nav>
 </div></header>
 
 <style>
@@ -190,6 +190,52 @@ a{color:inherit}
       <div class="step"><div class="num">2</div><h3>Add your provider (optional)</h3><p>If your TV provider gave you a playlist link (M3U), <mark class="hl">add it to see those channels too</mark>. Otherwise, just skip this step.</p></div>
       <div class="step"><div class="num">3</div><h3>Watch with your remote</h3><p>Press <mark class="hl">OK to watch</mark>. ▲▼ or CH± changes channel, number keys jump straight to a channel, and the red button saves a favourite.</p></div>
     </div>
+  </div>
+</section>
+
+<style>
+.vg .wrap{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:30px}
+.vg .player{background:#17191e;border-radius:20px;padding:12px;box-shadow:0 24px 50px rgba(23,25,30,.18)}
+.vg video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000}
+.vg .cap{font-size:14px;color:#c3c8d0;margin:12px 4px 0}
+.chap{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:560px;overflow:auto;padding-right:4px}
+.chap button{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.chap button:hover{border-color:#c9ccd2}
+.chap button[aria-current=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chap .no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-weight:700;font-size:13px;color:var(--ink)}
+.chap button[aria-current=true] .no{background:#fff;color:var(--red-ink)}
+.chap .tm{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.chap button[aria-current=true] .tm{color:#fff}
+@media(max-width:860px){.vg .wrap{grid-template-columns:minmax(0,1fr)}.chap{max-height:none;grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="vg band" id="guide">
+  <div class="wrap" style="display:block;margin-top:0">
+    <h2>Video guide</h2>
+    <p class="lead">See StreamTV working on a TV, <mark class="hl">step by step with the remote</mark>: from the first start to favourites, settings and privacy. You can watch the same guide in the app under <mark class="hl">▶ Video guide</mark>.</p>
+  </div>
+  <div class="wrap">
+    <div class="player">
+      <video id="gvid" controls preload="metadata" playsinline poster="guide/poster.jpg">
+        <source src="guide/StreamTV-guide.mp4" type="video/mp4">
+      </video>
+      <p class="cap">2½ minutes, with music. The channels in the guide are demo channels.</p>
+    </div>
+    <ol class="chap" id="chap" aria-label="Steps in the video">
+          <li><button type="button" data-t="5"><span class="no">1</span><span class="st-t">Open StreamTV</span><span class="tm">0:05</span></button></li>
+          <li><button type="button" data-t="10"><span class="no">2</span><span class="st-t">Your country is checked</span><span class="tm">0:10</span></button></li>
+          <li><button type="button" data-t="18"><span class="no">3</span><span class="st-t">Confirm your country</span><span class="tm">0:18</span></button></li>
+          <li><button type="button" data-t="22"><span class="no">4</span><span class="st-t">Add your TV provider (optional)</span><span class="tm">0:22</span></button></li>
+          <li><button type="button" data-t="28"><span class="no">5</span><span class="st-t">The channel guide</span><span class="tm">0:28</span></button></li>
+          <li><button type="button" data-t="41"><span class="no">6</span><span class="st-t">Watch a channel</span><span class="tm">0:41</span></button></li>
+          <li><button type="button" data-t="50"><span class="no">7</span><span class="st-t">Change channels</span><span class="tm">0:50</span></button></li>
+          <li><button type="button" data-t="60"><span class="no">8</span><span class="st-t">Jump with the number keys</span><span class="tm">1:00</span></button></li>
+          <li><button type="button" data-t="66"><span class="no">9</span><span class="st-t">Save your favourites</span><span class="tm">1:06</span></button></li>
+          <li><button type="button" data-t="78"><span class="no">10</span><span class="st-t">Recently watched</span><span class="tm">1:18</span></button></li>
+          <li><button type="button" data-t="85"><span class="no">11</span><span class="st-t">When a channel doesn't work</span><span class="tm">1:25</span></button></li>
+          <li><button type="button" data-t="102"><span class="no">12</span><span class="st-t">Settings: add your provider</span><span class="tm">1:42</span></button></li>
+          <li><button type="button" data-t="125"><span class="no">13</span><span class="st-t">Privacy & legal</span><span class="tm">2:05</span></button></li>
+          <li><button type="button" data-t="143"><span class="no">14</span><span class="st-t">Outside your launch countries</span><span class="tm">2:23</span></button></li>
+    </ol>
   </div>
 </section>
 
@@ -503,6 +549,10 @@ $("pickForm").addEventListener("submit",e=>{e.preventDefault();const c=findCode(
   if(c){choose(c);$("q").value=""}else $("result").innerHTML=`<div class="empty"><h3>We couldn't find that country</h3><p>Try its English name, or choose from the list above.</p></div>`});
 $("q").addEventListener("change",()=>{const c=ALLC.find(x=>x[1]===$("q").value);if(c){choose(c[0]);$("q").value=""}});
 
+/* video guide: jump to a step, highlight the current one */
+const gv=$("gvid"),chapBtns=[...document.querySelectorAll("#chap button")];
+$("chap").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;gv.currentTime=+b.dataset.t;const p=gv.play();if(p&&p.catch)p.catch(()=>{})});
+gv.addEventListener("timeupdate",()=>{let cur=null;for(const b of chapBtns)if(gv.currentTime>=+b.dataset.t)cur=b;for(const b of chapBtns)b.setAttribute("aria-current",b===cur)});
 loadIndex().then(()=>choose(guess()));
 }
 </script>

@@ -215,7 +215,10 @@
 
   function finishOnboarding(url) {
     if (url !== undefined) Store.set("playlistUrl", url);
-    loadChannels().then(openHome);
+    loadChannels().then(function () {
+      openHome();
+      if (CONFIG.GUIDE_URL) toast("New here? Open ▶ Video guide in the menu to see how everything works.", 5000);
+    });
   }
 
   /* ---------- home ---------- */
@@ -240,6 +243,7 @@
     if (state.categories.length) list.appendChild(el("div", "cat-sep"));
     state.categories.forEach(function (c) { list.appendChild(catItem(c.id, c.label, c.items.length)); });
     list.appendChild(el("div", "cat-sep"));
+    if (CONFIG.GUIDE_URL) list.appendChild(catItem("guide", "▶ Video guide", ""));
     list.appendChild(catItem("settings", "⚙ Settings", ""));
   }
 
@@ -250,6 +254,7 @@
     item.appendChild(el("span", "count", n === "" ? "" : String(n)));
     item.onclick = function () {
       if (id === "settings") openSettings();
+      else if (id === "guide") playGuide("home");
       else { selectCategory(id); var first = $("channel-grid").querySelector(".ch-card"); if (first) Nav.focus(first); }
     };
     return item;
@@ -347,6 +352,47 @@
     startCurrent();
   }
 
+  /* ---------- video guide ---------- */
+  function playGuide(from) {
+    state.guide = { from: from };
+    state.lastFocusHome = Nav.current();
+    show("player");
+    $("player-error").classList.add("hidden");
+    $("pi-number").textContent = "VIDEO GUIDE";
+    $("pi-name").textContent = "How to use StreamTV";
+    $("pi-group").textContent = "OK pause · ◀ ▶ 10 seconds · BACK close";
+    $("pi-logo").style.visibility = "hidden";
+    $("guide-bar").classList.remove("hidden");
+    showInfo();
+    Player.play({ name: "Video guide", url: CONFIG.GUIDE_URL, groups: ["Guide"], backups: [], isVideo: true });
+    clearInterval(state.guideTimer);
+    state.guideTimer = setInterval(updateGuideBar, 500);
+  }
+
+  function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
+  function updateGuideBar() {
+    var p = Player.position();
+    $("gb-fill").style.width = p.total ? (100 * p.now / p.total) + "%" : "0";
+    $("gb-time").textContent = fmt(p.now) + " / " + fmt(p.total);
+  }
+  function showGuideBar() {
+    var bar = $("guide-bar"); bar.classList.remove("faded");
+    clearTimeout(state.guideBarTimer);
+    state.guideBarTimer = setTimeout(function () { bar.classList.add("faded"); }, 4000);
+  }
+
+  function closeGuide() {
+    var from = state.guide && state.guide.from;
+    Player.stop();
+    clearInterval(state.guideTimer);
+    clearTimeout(state.infoTimer);
+    $("guide-bar").classList.add("hidden");
+    state.guide = null;
+    if (from === "settings") { openSettings(); Nav.first("#set-guide"); }
+    else if (from === "onboard") { openHome(); }
+    else { show("home"); Nav.focus(state.lastFocusHome || $("category-list").querySelector(".cat-item")); }
+  }
+
   function closePlayer() {
     Player.stop();
     clearTimeout(state.infoTimer);
@@ -381,7 +427,9 @@
 
   Player.on("buffering", function (on) { $("player-spinner").classList.toggle("hidden", !on); });
   Player.on("playing", function () { $("player-spinner").classList.add("hidden"); });
+  Player.on("ended", function () { if (state.guide) closeGuide(); });
   Player.on("error", function (msg) {
+    if (state.guide) msg = "The video guide couldn't load. Check your internet connection.";
     $("player-spinner").classList.add("hidden");
     var e = $("player-error");
     e.textContent = msg + "  Press ▲/▼ to try another channel.";
@@ -393,6 +441,7 @@
 
   // Anonymous failure report (only when CONFIG.REPORT_URL is set): no personal data
   function sendReport(ch, reason) {
+    if (state.guide || (ch && ch.isVideo)) return;
     if (!CONFIG.REPORT_URL || !ch || ch.source === "My playlist") return; // never report viewers' own playlists
     var body = JSON.stringify({
       channel: ch.id || ch.name, country: Store.get("country"), platform: Platform.name,
@@ -404,7 +453,7 @@
     } catch (e) {}
   }
 
-  Player.on("suspended", function () { if (state.screen === "player") closePlayer(); });
+  Player.on("suspended", function () { if (state.guide) closeGuide(); else if (state.screen === "player") closePlayer(); });
 
   /* ---------- settings ---------- */
   function openSettings() {
@@ -440,6 +489,7 @@
     $("set-reset").onclick = function () { Store.reset(); state.category = "all"; renderOnboarding(); };
     $("set-back").onclick = openHome;
     $("set-privacy").onclick = function () { show("privacy"); Nav.first("#privacy-back"); };
+    $("set-guide").onclick = function () { playGuide("settings"); };
     $("privacy-back").onclick = function () { openSettings(); Nav.first("#set-privacy"); };
     $("blocked-exit").onclick = function () {
       if (state.region && state.region.strong) exitApp(); else renderOnboarding();
@@ -462,10 +512,21 @@
     var typing = focused && focused.tagName === "INPUT" && document.activeElement === focused;
 
     // Digits: direct channel number entry (not while typing in a field)
-    if (!typing && ((k >= 48 && k <= 57) || (k >= 96 && k <= 105))) {
+    if (!typing && !state.guide && ((k >= 48 && k <= 57) || (k >= 96 && k <= 105))) {
       if (state.screen === "player" || state.screen === "home") { numberKey(String(k >= 96 ? k - 96 : k - 48)); return true; }
     }
 
+    if (state.screen === "player" && state.guide) {
+      switch (k) {
+        case Keys.ENTER: case Keys.PLAY: case Keys.PAUSE: case Keys.PLAY_PAUSE: Player.togglePause(); showInfo(); showGuideBar(); break;
+        case Keys.LEFT: Player.seek(-10); showGuideBar(); break;
+        case Keys.RIGHT: Player.seek(10); showGuideBar(); break;
+        case Keys.UP: case Keys.DOWN: case Keys.INFO: showInfo(); showGuideBar(); break;
+        case Keys.BACK: case Keys.STOP: closeGuide(); break;
+        default: return true;   // number keys, CH± etc. do nothing during the guide
+      }
+      return true;
+    }
     if (state.screen === "player") {
       switch (k) {
         case Keys.UP: case Keys.CH_UP: case Keys.PAGE_UP: zap(-1); break;
