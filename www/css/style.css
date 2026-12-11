@@ -119,16 +119,19 @@ body.playing #av-player.active, body.playing #html-player.active { display: bloc
 .empty { font-size: 32px; color: #8c96a8; padding: 60px 14px; line-height: 1.5; }
 
 /* ---------- settings ---------- */
-.settings-wrap { padding: 50px 160px; max-width: 1600px; }
-.settings-wrap h1 { font-size: 54px; margin-bottom: 26px; }
+.settings-wrap { padding: 36px 160px; max-width: 1600px; }
+.settings-wrap h1 { font-size: 52px; margin-bottom: 18px; }
 .settings-item {
-  background: #141924; border-radius: 18px; padding: 22px 36px; margin-bottom: 16px;
+  background: #141924; border-radius: 18px; padding: 16px 36px; margin-bottom: 12px;
   display: flex; justify-content: space-between; align-items: center; gap: 30px;
 }
 .settings-item.column { flex-direction: column; align-items: stretch; gap: 16px; }
+/* Buttons first, all in one left-hand column, so ▲▼ on the remote reaches every one */
+.settings-item:not(.column) { justify-content: flex-start; }
+.settings-item:not(.column) > .btn { order: -1; min-width: 260px; }
 .settings-item.column .btn-row { margin-top: 0; }
 .settings-wrap > .btn-row { margin-top: 18px; }
-.small-print { font-size: 22px; margin-top: 22px; max-width: 1300px; line-height: 1.4; }
+.small-print { font-size: 21px; margin-top: 14px; max-width: 1300px; line-height: 1.4; }
 
 /* ---------- player ---------- */
 #screen-player { background: transparent; }
