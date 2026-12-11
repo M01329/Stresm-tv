@@ -1,0 +1,29 @@
+# Weekly refresh of the website's "every TV channel in every country" directory
+name: Update channel directory
+
+on:
+  schedule:
+    - cron: "41 3 * * 1"         # Mondays
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["tools/update_directory.py"]   # also runs on the very first upload
+
+permissions:
+  contents: write
+
+jobs:
+  directory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 tools/update_directory.py
+      - run: |
+          git config user.name "StreamTV bot"
+          git config user.email "streamtv-bot@users.noreply.github.com"
+          git add website/directory
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update channel directory" && git push; fi

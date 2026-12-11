@@ -1,0 +1,15 @@
+{
+  "id": "com.streamtv.app",
+  "version": "1.0.0",
+  "vendor": "StreamTV",
+  "type": "web",
+  "main": "index.html",
+  "title": "StreamTV",
+  "icon": "icon.png",
+  "largeIcon": "icon_large.png",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredPermissions": [
+    "settings.read"
+  ]
+}

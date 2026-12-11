@@ -1,0 +1,554 @@
+/* StreamTV – main app controller */
+(function () {
+  var state = {
+    screen: null,
+    channels: [],          // all loaded channels (country + own playlist)
+    categories: [],        // [{id, label, items}]
+    category: "all",
+    visible: [],           // channels in the current category
+    playingIndex: -1,
+    playList: [],          // list used for CH+/CH- while playing
+    numberBuffer: "",
+    numberTimer: null,
+    infoTimer: null,
+    lastFocusHome: null
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- helpers ---------- */
+  function show(screen) {
+    ["onboard", "home", "settings", "player", "blocked", "privacy"].forEach(function (s) {
+      $("screen-" + s).classList.toggle("hidden", s !== screen);
+    });
+    state.screen = screen;
+    Nav.setRoot($("screen-" + screen));
+  }
+
+  function toast(msg, ms) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.add("hidden"); }, ms || 2600);
+  }
+
+  function loader(on, text) {
+    $("loader").classList.toggle("hidden", !on);
+    if (text) $("loader-text").textContent = text;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function fetchText(url) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", url, true);
+      xhr.timeout = 15000;
+      xhr.onload = function () {
+        // status 0 is normal for files packaged inside the app
+        if ((xhr.status >= 200 && xhr.status < 300) || (xhr.status === 0 && xhr.responseText)) resolve(xhr.responseText);
+        else reject(new Error("HTTP " + xhr.status));
+      };
+      xhr.onerror = function () { reject(new Error("network")); };
+      xhr.ontimeout = function () { reject(new Error("timeout")); };
+      xhr.send();
+    });
+  }
+
+  // Try each URL in order; the first that answers wins.
+  function fetchFirst(urls) {
+    var i = 0;
+    function next() {
+      if (i >= urls.length) return Promise.reject(new Error("unavailable"));
+      var u = urls[i++];
+      return fetchText(u).catch(next);
+    }
+    return next();
+  }
+
+  /* ---------- loading ---------- */
+  function loadChannels() {
+    loader(true, "Loading channels…");
+    state.category = "all";   // new channel set: start at "All channels"
+    var country = Store.get("country");
+    var own = Store.get("playlistUrl");
+    var jobs = [];
+
+    if (country) {
+      jobs.push(fetchFirst(countryPlaylistUrls(country)).then(function (txt) {
+        return M3U.parse(txt, countryName(country));
+      }).catch(function () { return []; }));
+    }
+    if (own && CONFIG.OWN_PLAYLIST_ENABLED) {
+      jobs.push(fetchText(own).then(function (txt) {
+        Store.cachePlaylist(own, txt);
+        return M3U.parse(txt, "My playlist");
+      }).catch(function () {
+        var cached = Store.cachedPlaylist(own);
+        if (cached) { toast("Your playlist is offline – showing the saved copy"); return M3U.parse(cached, "My playlist"); }
+        toast("Couldn't load your playlist. Check the URL in Settings.", 4000);
+        return [];
+      }));
+    }
+
+    return Promise.all(jobs).then(function (lists) {
+      var seen = {}, all = [];
+      lists.forEach(function (l) {
+        l.forEach(function (c) {
+          if (seen[c.url] || !allowedHere(c)) return;
+          seen[c.url] = 1;
+          c.number = all.length + 1;
+          all.push(c);
+        });
+      });
+      state.channels = all;
+      buildCategories();
+      loader(false);
+    });
+  }
+
+  // Legal filter: hide adult groups and channels licensed for other countries
+  function allowedHere(c) {
+    var here = Store.get("country");
+    for (var i = 0; i < c.groups.length; i++) {
+      if (CONFIG.BLOCKED_GROUPS.indexOf(c.groups[i].toLowerCase()) >= 0) return false;
+    }
+    if (c.countries && c.countries.length && c.countries.indexOf(here) < 0) return false;
+    return true;
+  }
+
+  function buildCategories() {
+    var byGroup = {}, order = [];
+    state.channels.forEach(function (c) {
+      c.groups.forEach(function (g) {
+        if (!byGroup[g]) { byGroup[g] = []; order.push(g); }
+        byGroup[g].push(c);
+      });
+    });
+    order.sort(function (a, b) {
+      if (a === "Other" || a === "Undefined") return 1;
+      if (b === "Other" || b === "Undefined") return -1;
+      return a.localeCompare(b);
+    });
+    state.categories = order.map(function (g) { return { id: "g:" + g, label: g, items: byGroup[g] }; });
+  }
+
+  function channelsFor(catId) {
+    var byUrl = {};
+    state.channels.forEach(function (c) { byUrl[c.url] = c; });
+    if (catId === "all") return state.channels;
+    if (catId === "fav") return Store.get("favorites").map(function (u) { return byUrl[u]; }).filter(Boolean);
+    if (catId === "recent") return Store.get("recent").map(function (u) { return byUrl[u]; }).filter(Boolean);
+    for (var i = 0; i < state.categories.length; i++) if (state.categories[i].id === catId) return state.categories[i].items;
+    return [];
+  }
+
+  /* ---------- onboarding ---------- */
+  function renderOnboarding() {
+    var grid = $("country-grid");
+    var region = state.region || {};
+    grid.innerHTML = "";
+    COUNTRIES.forEach(function (c) {
+      if (!isLaunchCountry(c[0])) return;
+      var locked = region.strong && region.country !== c[0];
+      var card = el("div", "country-card focusable" + (locked ? " locked" : ""));
+      card.appendChild(el("div", "code", c[0].toUpperCase()));
+      card.appendChild(el("div", "name", c[1]));
+      card.dataset.code = c[0];
+      card.onclick = function () {
+        if (locked) { toast("Your TV is in " + countryInSentence(region.country) + ". Only its channels can be watched here.", 3500); return; }
+        chooseCountry(c[0]);
+      };
+      grid.appendChild(card);
+    });
+    var other = el("div", "country-card focusable special");
+    other.appendChild(el("div", "code", "?"));
+    other.appendChild(el("div", "name", "My country isn't listed"));
+    other.onclick = function () { showBlocked(""); };
+    grid.appendChild(other);
+
+    $("ob-step-country").classList.remove("hidden");
+    $("ob-step-playlist").classList.add("hidden");
+    $("ob-title").textContent = "Which country do you live in?";
+    $("ob-sub").textContent = "You'll see the live channels that are legal to watch in your country.";
+    var note = $("ob-region");
+    if (region.strong) {
+      note.textContent = "Your TV is in " + countryInSentence(region.country) + " (checked with your " + region.source + ").";
+      note.classList.remove("hidden");
+    } else note.classList.add("hidden");
+    show("onboard");
+    var want = region.country || Store.get("country");
+    var target = want && grid.querySelector('[data-code="' + want + '"]');
+    Nav.focus(target || grid.firstChild);
+  }
+
+  function chooseCountry(code) {
+    Store.set("country", code);
+    if (state.changingCountry || !CONFIG.OWN_PLAYLIST_ENABLED) {
+      state.changingCountry = false;
+      loadChannels().then(openHome);
+      return;
+    }
+    // Second question: do you have a subscription from a TV provider?
+    $("ob-step-country").classList.add("hidden");
+    $("ob-step-playlist").classList.remove("hidden");
+    $("ob-region").classList.add("hidden");
+    $("ob-title").textContent = "Do you have a TV subscription with a playlist link?";
+    $("ob-sub").textContent = "If your legal TV provider gave you an M3U link, add it to watch those channels too. Otherwise just skip.";
+    $("ob-url").value = Store.get("playlistUrl") || "";
+    Nav.first("#ob-skip");
+  }
+
+  function showBlocked(code) {
+    $("blocked-title").textContent = code
+      ? "StreamTV isn't available in " + countryInSentence(code) + " yet"
+      : "StreamTV isn't available in your country yet";
+    show("blocked");
+    Nav.first("#blocked-exit");
+  }
+
+  function finishOnboarding(url) {
+    if (url !== undefined) Store.set("playlistUrl", url);
+    loadChannels().then(openHome);
+  }
+
+  /* ---------- home ---------- */
+  function openHome() {
+    show("home");
+    var country = Store.get("country");
+    $("source-label").textContent = countryName(country) + (Store.get("playlistUrl") ? " + my playlist" : "");
+    renderCategories();
+    if (!channelsFor(state.category).length && state.category !== "all") state.category = "all";
+    selectCategory(state.category, true);
+  }
+
+  function renderCategories() {
+    var list = $("category-list");
+    list.innerHTML = "";
+    var fixed = [
+      { id: "all", label: "All channels", n: state.channels.length },
+      { id: "fav", label: "★ Favourites", n: channelsFor("fav").length },
+      { id: "recent", label: "Recently watched", n: channelsFor("recent").length }
+    ];
+    fixed.forEach(function (c) { list.appendChild(catItem(c.id, c.label, c.n)); });
+    if (state.categories.length) list.appendChild(el("div", "cat-sep"));
+    state.categories.forEach(function (c) { list.appendChild(catItem(c.id, c.label, c.items.length)); });
+    list.appendChild(el("div", "cat-sep"));
+    list.appendChild(catItem("settings", "⚙ Settings", ""));
+  }
+
+  function catItem(id, label, n) {
+    var item = el("div", "cat-item focusable");
+    item.dataset.cat = id;
+    item.appendChild(el("span", "label", label));
+    item.appendChild(el("span", "count", n === "" ? "" : String(n)));
+    item.onclick = function () {
+      if (id === "settings") openSettings();
+      else { selectCategory(id); var first = $("channel-grid").querySelector(".ch-card"); if (first) Nav.focus(first); }
+    };
+    return item;
+  }
+
+  function selectCategory(id, focusSidebar) {
+    state.category = id;
+    var items = $("category-list").querySelectorAll(".cat-item");
+    for (var i = 0; i < items.length; i++) items[i].classList.toggle("selected", items[i].dataset.cat === id);
+    var label = id === "all" ? "All channels" : id === "fav" ? "Favourites" : id === "recent" ? "Recently watched" : id.slice(2);
+    $("category-title").textContent = label;
+    renderGrid(channelsFor(id));
+    if (focusSidebar) {
+      var sel = $("category-list").querySelector('[data-cat="' + id + '"]');
+      Nav.focus(sel);
+    }
+  }
+
+  function renderGrid(list) {
+    state.visible = list;
+    var grid = $("channel-grid");
+    grid.innerHTML = "";
+    grid.scrollTop = 0;
+    $("channel-count").textContent = list.length ? list.length + " channels" : "";
+    var empty = $("empty-state");
+    grid.classList.toggle("hidden", !list.length);
+    if (!list.length) {
+      empty.classList.remove("hidden");
+      if (state.category === "fav") empty.textContent = "No favourites yet. While watching, press the RED button to add a channel.";
+      else if (state.category === "recent") empty.textContent = "Channels you watch will appear here.";
+      else empty.textContent = "No approved channels are available for " + countryName(Store.get("country")) +
+        " yet. Add a playlist from your own TV provider in Settings, or check back after the channel list is updated.";
+      return;
+    }
+    empty.classList.add("hidden");
+    var frag = document.createDocumentFragment();
+    list.forEach(function (c, idx) { frag.appendChild(channelCard(c, idx)); });
+    grid.appendChild(frag);
+  }
+
+  function channelCard(c, idx) {
+    var card = el("div", "ch-card focusable");
+    var logo = el("div", "ch-logo");
+    logo.appendChild(el("span", "ch-num", String(c.number)));
+    if (Store.isFavorite(c.url)) logo.appendChild(el("span", "fav", "★"));
+    if (c.logo) {
+      var img = new Image();
+      img.loading = "lazy";
+      img.onerror = function () { if (img.parentNode) img.parentNode.replaceChild(el("span", "initials", initials(c.name)), img); };
+      img.src = c.logo;
+      logo.appendChild(img);
+    } else logo.appendChild(el("span", "initials", initials(c.name)));
+    card.appendChild(logo);
+    card.appendChild(el("div", "ch-name", c.name));
+    card.onclick = function () { state.lastFocusHome = card; playFromList(state.visible, idx); };
+    return card;
+  }
+
+  function initials(name) {
+    return name.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase();
+  }
+
+  /* ---------- player ---------- */
+  function playFromList(list, idx) {
+    state.playList = list.slice();
+    state.playingIndex = idx;
+    show("player");
+    startCurrent();
+  }
+
+  function startCurrent() {
+    var c = state.playList[state.playingIndex];
+    if (!c) return;
+    $("player-error").classList.add("hidden");
+    $("pi-number").textContent = "CH " + c.number;
+    $("pi-name").textContent = (Store.isFavorite(c.url) ? "★ " : "") + c.name;
+    $("pi-group").textContent = c.groups.join(" · ") + (c.source ? "  —  " + c.source : "");
+    var logo = $("pi-logo");
+    if (c.logo) { logo.src = c.logo; logo.style.visibility = "visible"; } else logo.style.visibility = "hidden";
+    showInfo();
+    Store.addRecent(c.url);
+    Player.play(c);
+  }
+
+  function showInfo() {
+    var info = $("player-info");
+    info.classList.remove("faded");
+    clearTimeout(state.infoTimer);
+    state.infoTimer = setTimeout(function () { info.classList.add("faded"); }, 5000);
+  }
+
+  function zap(step) {
+    if (!state.playList.length) return;
+    state.playingIndex = (state.playingIndex + step + state.playList.length) % state.playList.length;
+    startCurrent();
+  }
+
+  function closePlayer() {
+    Player.stop();
+    clearTimeout(state.infoTimer);
+    show("home");
+    renderCategories();
+    selectCategory(state.category);
+    // restore focus on the channel that was playing
+    var c = state.playList[state.playingIndex];
+    var idx = c ? state.visible.indexOf(c) : -1;
+    var cards = $("channel-grid").querySelectorAll(".ch-card");
+    Nav.focus(cards[idx >= 0 ? idx : 0] || $("category-list").querySelector(".cat-item"));
+  }
+
+  function numberKey(d) {
+    state.numberBuffer = (state.numberBuffer + d).slice(-4);
+    var box = $("number-entry");
+    box.textContent = state.numberBuffer;
+    box.classList.remove("hidden");
+    clearTimeout(state.numberTimer);
+    state.numberTimer = setTimeout(function () {
+      box.classList.add("hidden");
+      var n = parseInt(state.numberBuffer, 10);
+      state.numberBuffer = "";
+      var ch = state.channels.filter(function (c) { return c.number === n; })[0];
+      if (!ch) { toast("No channel " + n); return; }
+      state.playList = state.channels.slice();
+      state.playingIndex = state.playList.indexOf(ch);
+      if (state.screen !== "player") show("player");
+      startCurrent();
+    }, 1500);
+  }
+
+  Player.on("buffering", function (on) { $("player-spinner").classList.toggle("hidden", !on); });
+  Player.on("playing", function () { $("player-spinner").classList.add("hidden"); });
+  Player.on("error", function (msg) {
+    $("player-spinner").classList.add("hidden");
+    var e = $("player-error");
+    e.textContent = msg + "  Press ▲/▼ to try another channel.";
+    e.classList.remove("hidden");
+    showInfo();
+  });
+  Player.on("trying-backup", function () { toast("Trying another link for this channel…", 2000); });
+  Player.on("failed", function (info) { sendReport(info.channel, info.reason); });
+
+  // Anonymous failure report (only when CONFIG.REPORT_URL is set): no personal data
+  function sendReport(ch, reason) {
+    if (!CONFIG.REPORT_URL || !ch || ch.source === "My playlist") return; // never report viewers' own playlists
+    var body = JSON.stringify({
+      channel: ch.id || ch.name, country: Store.get("country"), platform: Platform.name,
+      reason: /region/i.test(reason) ? "blocked" : /format/i.test(reason) ? "format" : /respond|answer/i.test(reason) ? "timeout" : "connection"
+    });
+    try {
+      if (navigator.sendBeacon) navigator.sendBeacon(CONFIG.REPORT_URL, body);
+      else { var x = new XMLHttpRequest(); x.open("POST", CONFIG.REPORT_URL, true); x.setRequestHeader("Content-Type", "text/plain"); x.send(body); }
+    } catch (e) {}
+  }
+
+  Player.on("suspended", function () { if (state.screen === "player") closePlayer(); });
+
+  /* ---------- settings ---------- */
+  function openSettings() {
+    show("settings");
+    var r = state.region || {};
+    $("set-country").textContent = countryName(Store.get("country")) +
+      (r.strong && r.country === Store.get("country") ? " · checked with your " + r.source : "");
+    $("set-playlist-item").classList.toggle("hidden", !CONFIG.OWN_PLAYLIST_ENABLED);
+    $("set-url").value = Store.get("playlistUrl") || "";
+    Nav.first("#set-change-country");
+  }
+
+  function bindButtons() {
+    $("ob-add").onclick = function () {
+      var url = $("ob-url").value.trim();
+      if (!/^https?:\/\//i.test(url)) { toast("Please enter a link starting with http:// or https://"); return; }
+      finishOnboarding(url);
+    };
+    $("ob-skip").onclick = function () { finishOnboarding(""); };
+    $("set-change-country").onclick = function () { state.changingCountry = true; renderOnboarding(); };
+    $("set-save-url").onclick = function () {
+      var url = $("set-url").value.trim();
+      if (url && !/^https?:\/\//i.test(url)) { toast("Please enter a link starting with http:// or https://"); return; }
+      Store.set("playlistUrl", url);
+      loadChannels().then(function () { toast(url ? "Playlist saved" : "Playlist removed"); openHome(); });
+    };
+    $("set-remove-url").onclick = function () {
+      Store.set("playlistUrl", "");
+      $("set-url").value = "";
+      loadChannels().then(function () { toast("Playlist removed"); openHome(); });
+    };
+    $("set-reload").onclick = function () { loadChannels().then(function () { toast("Channels updated"); openHome(); }); };
+    $("set-reset").onclick = function () { Store.reset(); state.category = "all"; renderOnboarding(); };
+    $("set-back").onclick = openHome;
+    $("set-privacy").onclick = function () { show("privacy"); Nav.first("#privacy-back"); };
+    $("privacy-back").onclick = function () { openSettings(); Nav.first("#set-privacy"); };
+    $("blocked-exit").onclick = function () {
+      if (state.region && state.region.strong) exitApp(); else renderOnboarding();
+    };
+  }
+
+  /* ---------- keys ---------- */
+  function exitApp() { Platform.exit(); }
+
+  function onKey(e) {
+    var f = Nav.current();
+    if ((e.keyCode === 8 || e.keyCode === 37 || e.keyCode === 39) && f && f.tagName === "INPUT" && document.activeElement === f) return;
+    if (handleKey(e.keyCode)) e.preventDefault();
+  }
+
+  // Returns true when the key was used. Android TV's wrapper calls this directly.
+  function handleKey(k) {
+    if (Platform.isBack(k)) k = Keys.BACK;
+    var focused = Nav.current();
+    var typing = focused && focused.tagName === "INPUT" && document.activeElement === focused;
+
+    // Digits: direct channel number entry (not while typing in a field)
+    if (!typing && ((k >= 48 && k <= 57) || (k >= 96 && k <= 105))) {
+      if (state.screen === "player" || state.screen === "home") { numberKey(String(k >= 96 ? k - 96 : k - 48)); return true; }
+    }
+
+    if (state.screen === "player") {
+      switch (k) {
+        case Keys.UP: case Keys.CH_UP: case Keys.PAGE_UP: zap(-1); break;
+        case Keys.DOWN: case Keys.CH_DOWN: case Keys.PAGE_DOWN: zap(1); break;
+        case Keys.ENTER: case Keys.INFO: case Keys.LEFT: case Keys.RIGHT: showInfo(); break;
+        case Keys.RED: {
+          var c = state.playList[state.playingIndex];
+          if (c) { var added = Store.toggleFavorite(c.url); toast(added ? "Added to favourites" : "Removed from favourites"); $("pi-name").textContent = (added ? "★ " : "") + c.name; showInfo(); }
+          break;
+        }
+        case Keys.PLAY: case Keys.PAUSE: case Keys.PLAY_PAUSE: Player.togglePause(); break;
+        case Keys.BACK: case Keys.BACKSPACE: case Keys.ESC: case Keys.STOP: closePlayer(); break;
+        default: return false;
+      }
+      return true;
+    }
+
+    if (typing && (k === Keys.LEFT || k === Keys.RIGHT)) return false; // let the field handle it
+
+    switch (k) {
+      case Keys.LEFT: Nav.move("left"); break;
+      case Keys.RIGHT: Nav.move("right"); break;
+      case Keys.UP: Nav.move("up"); break;
+      case Keys.DOWN: Nav.move("down"); break;
+      case Keys.ENTER:
+        if (focused) {
+          if (focused.tagName === "INPUT") { focused.blur(); focused.focus(); } // opens TV keyboard
+          else focused.click();
+        }
+        break;
+      case Keys.RED:
+        if (state.screen === "home" && focused && focused.classList.contains("ch-card")) {
+          var idx = Array.prototype.indexOf.call($("channel-grid").children, focused);
+          var ch = state.visible[idx];
+          if (ch) { var on = Store.toggleFavorite(ch.url); toast(on ? "Added to favourites" : "Removed from favourites"); renderCategories(); selectCategory(state.category); var cards = $("channel-grid").children; Nav.focus(cards[Math.min(idx, cards.length - 1)] || $("category-list").firstChild); }
+        }
+        break;
+      case Keys.BACK: case Keys.BACKSPACE: case Keys.ESC:
+        if (state.screen === "settings") openHome();
+        else if (state.screen === "privacy") { openSettings(); Nav.first("#set-privacy"); }
+        else if (state.screen === "blocked") $("blocked-exit").click();
+        else if (state.screen === "onboard" && state.changingCountry) { state.changingCountry = false; openSettings(); }
+        else if (state.screen === "onboard" && !$("ob-step-playlist").classList.contains("hidden")) renderOnboarding();
+        else if (state.screen === "home" && focused && focused.classList.contains("ch-card")) {
+          Nav.focus($("category-list").querySelector(".cat-item.selected"));
+        } else exitApp();
+        break;
+      default: return false;
+    }
+    return true;
+  }
+
+  /* ---------- boot ---------- */
+  window.StreamTV = { handleKey: handleKey, platform: Platform.name };
+
+  function init() {
+    Platform.registerKeys();
+    Platform.fitScreen();
+    window.addEventListener("resize", Platform.fitScreen);
+    document.documentElement.setAttribute("data-platform", Platform.name);
+    bindButtons();
+    document.addEventListener("keydown", onKey);
+    loader(true, "Checking your country…");
+    Region.detect(function (r) {
+      loader(false);
+      state.region = r;
+      var saved = Store.get("country");
+      if (r.strong) {
+        // The TV's real country decides. Outside launch countries the app stops here.
+        if (!isLaunchCountry(r.country)) { showBlocked(r.country); return; }
+        if (saved && saved !== r.country) {
+          Store.set("country", r.country);
+          toast("Your TV is in " + countryInSentence(r.country) + ", so you'll see its channels.", 4000);
+        }
+      } else if (saved && !isLaunchCountry(saved)) {
+        Store.set("country", null);
+        saved = null;
+      }
+      if (!Store.get("country")) renderOnboarding();
+      else loadChannels().then(openHome);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>StreamTV</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Samsung TV APIs (AVPlay). Ignored when previewed in a normal browser. -->
+  <script src="$WEBAPIS/webapis/webapis.js"></script>
+</head>
+<body>
+  <!-- Native video layer used on the TV -->
+  <object id="av-player" type="application/avplayer"></object>
+  <!-- Fallback video element for browser preview -->
+  <video id="html-player" playsinline></video>
+
+  <!-- ========== ONBOARDING ========== -->
+  <section id="screen-onboard" class="screen">
+    <div class="onboard-head">
+      <div class="logo">Stream<span>TV</span></div>
+      <h1 id="ob-title">Which country do you live in?</h1>
+      <p id="ob-sub">We'll show the live channels that are approved for your country. You can change this later in Settings.</p>
+      <p id="ob-region" class="region-note hidden"></p>
+    </div>
+    <div id="ob-step-country">
+      <div id="country-grid" class="country-grid"></div>
+    </div>
+    <div id="ob-step-playlist" class="hidden">
+      <div class="playlist-box">
+        <label for="ob-url">Playlist (M3U) URL from your provider</label>
+        <input id="ob-url" class="focusable text-input" type="text" placeholder="https://example.com/playlist.m3u">
+        <div class="btn-row">
+          <button id="ob-add" class="focusable btn primary">Add playlist</button>
+          <button id="ob-skip" class="focusable btn">Skip</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== NOT AVAILABLE ========== -->
+  <section id="screen-blocked" class="screen hidden">
+    <div class="blocked-wrap">
+      <div class="logo">Stream<span>TV</span></div>
+      <h1 id="blocked-title">StreamTV isn't available in your country yet</h1>
+      <p id="blocked-text">We only offer StreamTV in countries where we've confirmed the app and its channels are legal to watch. We're working on adding more countries.</p>
+      <button id="blocked-exit" class="focusable btn">Close StreamTV</button>
+    </div>
+  </section>
+
+  <!-- ========== PRIVACY ========== -->
+  <section id="screen-privacy" class="screen hidden">
+    <div class="settings-wrap privacy">
+      <h1>Privacy &amp; legal</h1>
+      <p><strong>What we store:</strong> your country, your favourites, your recently watched channels and, if you added one, your playlist link. All of this stays on this TV. You can delete it with Settings › Reset.</p>
+      <p><strong>What we don't do:</strong> no accounts, no tracking, no advertising IDs, and we don't sell data.</p>
+      <p><strong>When a channel doesn't work:</strong> the app sends an anonymous note with the channel name, your country and the type of TV, so we can fix or hide it. Nothing that identifies you or your TV is sent.</p>
+      <p><strong>Country check:</strong> to make sure every channel is legal where you are, the app checks which country your TV is in, using your TV's region setting or our server's location check. This is used only to choose your channel list.</p>
+      <p><strong>Channels:</strong> we only show channels approved for your country. A playlist you add yourself must come from a provider you subscribe to legally.</p>
+      <div class="btn-row"><button id="privacy-back" class="focusable btn">Back</button></div>
+    </div>
+  </section>
+
+  <!-- ========== HOME ========== -->
+  <section id="screen-home" class="screen hidden">
+    <aside id="sidebar">
+      <div class="logo small">Stream<span>TV</span></div>
+      <div id="source-label" class="source-label"></div>
+      <nav id="category-list"></nav>
+    </aside>
+    <main id="content">
+      <header class="content-head">
+        <h2 id="category-title">All channels</h2>
+        <span id="channel-count" class="muted"></span>
+      </header>
+      <div id="channel-grid" class="channel-grid"></div>
+      <div id="empty-state" class="empty hidden"></div>
+    </main>
+  </section>
+
+  <!-- ========== SETTINGS ========== -->
+  <section id="screen-settings" class="screen hidden">
+    <div class="settings-wrap">
+      <h1>Settings</h1>
+      <div class="settings-item">
+        <div><strong>Country</strong><div id="set-country" class="muted"></div></div>
+        <button id="set-change-country" class="focusable btn">Change country</button>
+      </div>
+      <div class="settings-item column" id="set-playlist-item">
+        <strong>Own playlist (M3U URL)</strong>
+        <input id="set-url" class="focusable text-input" type="text" placeholder="https://example.com/playlist.m3u">
+        <div class="btn-row">
+          <button id="set-save-url" class="focusable btn primary">Save playlist</button>
+          <button id="set-remove-url" class="focusable btn">Remove playlist</button>
+        </div>
+      </div>
+      <div class="settings-item">
+        <div><strong>Reload channels</strong><div class="muted">Fetch the latest channel lists</div></div>
+        <button id="set-reload" class="focusable btn">Reload</button>
+      </div>
+      <div class="settings-item">
+        <div><strong>Privacy &amp; legal</strong><div class="muted">What the app stores and how channels are checked</div></div>
+        <button id="set-privacy" class="focusable btn">Open</button>
+      </div>
+      <div class="settings-item">
+        <div><strong>Reset app</strong><div class="muted">Clears favourites, history and settings</div></div>
+        <button id="set-reset" class="focusable btn danger">Reset</button>
+      </div>
+      <div class="btn-row"><button id="set-back" class="focusable btn">Back</button></div>
+      <p class="muted small-print">Country channels are limited to an approved list of channels licensed or officially free to watch in that country. A playlist you add yourself must come from a provider you subscribe to legally.</p>
+    </div>
+  </section>
+
+  <!-- ========== PLAYER OVERLAY ========== -->
+  <section id="screen-player" class="screen hidden">
+    <div id="player-spinner" class="spinner hidden"></div>
+    <div id="player-error" class="player-error hidden"></div>
+    <div id="player-info" class="player-info">
+      <img id="pi-logo" alt="">
+      <div>
+        <div id="pi-number" class="pi-number"></div>
+        <div id="pi-name" class="pi-name"></div>
+        <div id="pi-group" class="muted"></div>
+      </div>
+      <div class="pi-hints muted">▲▼ or CH± change channel<br>RED favourite · BACK channel list</div>
+    </div>
+    <div id="number-entry" class="number-entry hidden"></div>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="loader" class="loader hidden"><div class="spinner"></div><div id="loader-text">Loading channels…</div></div>
+
+  <script src="js/platform.js"></script>
+  <script src="js/countries.js"></script>
+  <script src="js/region.js"></script>
+  <script src="js/m3u.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

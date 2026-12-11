@@ -1,0 +1,52 @@
+# StreamTV channel checker bot
+# Every 3 hours: tests every approved channel link from inside each launch country,
+# hides broken ones, restores fixed ones, switches to approved backup links,
+# and saves the updated lists (website/channels) + health report (website/status/report.md).
+name: Check channels
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"      # every 3 hours
+  workflow_dispatch: {}          # "Run workflow" button for a manual check
+  push:
+    branches: [main]
+    paths: ["www/channels/**"]   # check right away when you edit an approved list
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check-channels
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check every channel
+        env:
+          # An HTTP proxy inside each launch country, so checks see what viewers see.
+          # Add one secret per country: Settings › Secrets and variables › Actions.
+          STREAMTV_PROXY_NL: ${{ secrets.STREAMTV_PROXY_NL }}
+          STREAMTV_PROXY_BE: ${{ secrets.STREAMTV_PROXY_BE }}
+          STREAMTV_REPORTS_URL: ${{ secrets.STREAMTV_REPORTS_URL }}
+          STREAMTV_REPORTS_KEY: ${{ secrets.STREAMTV_REPORTS_KEY }}
+        run: python3 tools/stream_checker.py | tee check-output.txt
+      - name: Show the report on the run page
+        run: cat website/status/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save updated channel lists
+        run: |
+          git config user.name "StreamTV bot"
+          git config user.email "streamtv-bot@users.noreply.github.com"
+          git add website/channels website/status
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Channel check: update lists"
+            git push
+          fi

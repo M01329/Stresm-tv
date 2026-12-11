@@ -1,0 +1,9 @@
+#EXTM3U
+# StreamTV approved channel list - copy this file to <country-code>.m3u (e.g. nl.m3u)
+# RULE: add a channel ONLY if you have confirmed it is licensed for, or officially
+# free to watch in, this country (the broadcaster's own public stream, or a stream
+# you hold distribution rights for). Keep a note of your source for each entry.
+#
+# Format for each channel (two lines):
+#EXTINF:-1 tvg-id="ChannelID" tvg-logo="https://example.com/logo.png" group-title="News",Channel Name
+https://example.com/official/stream.m3u8

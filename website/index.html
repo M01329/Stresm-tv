@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamTV – live TV from your own country</title>
+<meta name="claude:search" content="Website for StreamTV, a live TV app for Samsung, LG, Android TV and Fire TV. Visitors pick any country to see its TV channels and which ones are approved in the app, then follow install steps and get help. Clean white, grey and red design with illustrated TV screens and a pattern of TVs, remotes and satellite dishes in the background.">
+<meta name="description" content="Find the live channels that are legal to watch in your country, on your Samsung, LG, Android TV or Fire TV.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, clear, living-room friendly – a helper, not a sales pitch
+   COLOURS (requested): white, greys and red
+   IDEA: the TV guide / channel listing you flip through on the sofa
+   PICTURE: a glowing Samsung-style TV showing the app's country question, remote beside it
+   COLOUR and TYPE: white grounds, grey bands and cards, one red; Inter throughout
+   LAYOUT: hero poster, then the working channel finder, steps, install, help, footer */
+:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--panel2:#f3f4f6;--grey:#f3f4f6;--grey2:#e5e7eb;--ink:#17191e;--mute:#555b67;--line:#e3e5e9;--red:#e3192c;--red-ink:#c8102e}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22260%22%20viewBox%3D%220%200%20260%20260%22%20fill%3D%22none%22%20stroke%3D%22%238a909b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.16%22%3E%20%3Crect%20x%3D%2218%22%20y%3D%2222%22%20width%3D%2270%22%20height%3D%2246%22%20rx%3D%225%22/%3E%3Cpath%20d%3D%22M42%2078h22M53%2068v10%22/%3E%3Cpath%20d%3D%22M45%2037l14%208-14%208z%22/%3E%20%3Crect%20x%3D%22190%22%20y%3D%2214%22%20width%3D%2222%22%20height%3D%2260%22%20rx%3D%2211%22/%3E%3Ccircle%20cx%3D%22201%22%20cy%3D%2230%22%20r%3D%225%22/%3E%3Cpath%20d%3D%22M196%2048h10M196%2056h10%22/%3E%20%3Cpath%20d%3D%22M120%20150a30%2030%200%200%200%2042%2042z%22/%3E%3Cpath%20d%3D%22M141%20171l18-18%22/%3E%3Ccircle%20cx%3D%22162%22%20cy%3D%22150%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M168%20140a14%2014%200%200%201%204%2018M174%20132a24%2024%200%200%201%206%2030%22/%3E%20%3Ccircle%20cx%3D%2245%22%20cy%3D%22200%22%20r%3D%2222%22/%3E%3Cpath%20d%3D%22M39%20189l17%2011-17%2011z%22/%3E%20%3Cpath%20d%3D%22M210%20200a8%208%200%200%201%2010%200M204%20194a17%2017%200%200%201%2022%200M198%20188a26%2026%200%200%201%2034%200%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22206%22%20r%3D%222.5%22/%3E%20%3Crect%20x%3D%22110%22%20y%3D%2240%22%20width%3D%2244%22%20height%3D%2230%22%20rx%3D%224%22/%3E%3Cpath%20d%3D%22M118%2048h28M118%2055h20M118%2062h24%22/%3E%20%3C/svg%3E") repeat fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em}
+a{color:inherit}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);font-size:17px;max-width:62ch;margin:12px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font:600 16px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.hl{background:linear-gradient(transparent 52%,color-mix(in srgb,var(--red) 32%,transparent) 52%);color:var(--ink);font-weight:600;padding:0 2px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.btn.red{background:var(--red);color:#fff}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.03em;text-decoration:none}.logo span{color:var(--red)}
+.top nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.top nav a{text-decoration:none;color:var(--mute);font-weight:500;padding:10px 12px;border-radius:10px}
+.top nav a:hover{color:var(--ink);background:var(--panel2)}
+@media(max-width:600px){.top nav{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.top nav::-webkit-scrollbar{display:none}.top nav a{padding:8px 10px;font-size:15px;flex:none}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#top">Stream<span>TV</span></a>
+  <nav aria-label="Main"><a href="#channels">Channels</a><a href="#dir">All TV channels</a><a href="#how">How it works</a><a href="#install">Install</a><a href="#help">Help</a><a href="#privacy">Privacy</a></nav>
+</div></header>
+
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#ffffff 0%,#f6f7f9 100%);color:var(--ink);border-bottom:1px solid var(--line)}
+.wall{position:absolute;right:-60px;top:24px;width:min(1100px,92%);opacity:.32;pointer-events:none}
+.wall svg{width:100%;height:auto;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.92) 34%,rgba(255,255,255,.35) 62%,rgba(255,255,255,0) 80%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(36px,5.2vw,58px);font-weight:800;letter-spacing:-.03em}
+.hero p{color:var(--mute);font-size:18px;max-width:46ch;margin:18px 0 28px}
+.hero .btn.ghost{color:var(--ink);background:#fff;box-shadow:inset 0 0 0 2px var(--grey2)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;color:var(--mute);font-size:15px;padding:0;list-style:none}
+.facts li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:middle}
+.tvpic svg{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 40px rgba(20,22,28,.22))}
+@media(max-width:860px){.wall{opacity:.18;width:150%;right:-25%}.hero::after{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.6))}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="hero band" id="top">
+  <div class="wall" aria-hidden="true"><svg viewBox="0 0 760 500"><g transform="translate(0,0)"><rect width="232" height="146" rx="10" fill="#2b2e35"/><g transform="translate(8,8)"><clipPath id="c00"><rect width="216" height="130" rx="4"/></clipPath><g clip-path="url(#c00)"><rect width="216" height="130" fill="#e8eaee"/><rect y="70" width="216" height="40" fill="#cfd3da"/><circle cx="108" cy="44" r="14" fill="#6b717c"/><path d="M80 92c0-18 12-28 28-28s28 10 28 28z" fill="#4a4f59"/><path d="M106 64l2 14 2-14z" fill="#e3192c"/><rect y="106" width="216" height="24" fill="#e3192c"/><rect x="8" y="113" width="34" height="10" rx="2" fill="#fff"/><rect x="50" y="115" width="120" height="6" rx="3" fill="#ffd4d8"/><rect x="8" y="8" width="38" height="16" rx="3" fill="#e3192c"/><text x="14" y="20" font-family="Arial" font-weight="700" font-size="11" fill="#fff">LIVE</text></g></g><rect x="98" y="146" width="36" height="10" fill="#3a3e46"/></g><g transform="translate(258,0)"><rect width="232" height="146" rx="10" fill="#2b2e35"/><g transform="translate(8,8)"><clipPath id="c2580"><rect width="216" height="130" rx="4"/></clipPath><g clip-path="url(#c2580)"><rect width="216" height="130" fill="#c9ced6"/><g stroke="#fff" stroke-width="2.5" fill="none"><rect x="10" y="10" width="196" height="110"/><path d="M108 10v110"/><circle cx="108" cy="65" r="20"/><rect x="10" y="40" width="26" height="50"/><rect x="180" y="40" width="26" height="50"/></g><g fill="#e3192c"><circle cx="70" cy="50" r="5"/><circle cx="84" cy="88" r="5"/><circle cx="140" cy="38" r="5"/></g><g fill="#2b2e35"><circle cx="128" cy="76" r="5"/><circle cx="160" cy="96" r="5"/></g><circle cx="112" cy="68" r="3.5" fill="#fff" stroke="#2b2e35"/></g></g><rect x="98" y="146" width="36" height="10" fill="#3a3e46"/></g><g transform="translate(516,0)"><rect width="232" height="146" rx="10" fill="#2b2e35"/><g transform="translate(8,8)"><clipPath id="c5160"><rect width="216" height="130" rx="4"/></clipPath><g clip-path="url(#c5160)"><rect width="216" height="130" fill="#f1f2f5"/><circle cx="170" cy="34" r="16" fill="#e3192c"/><path d="M0 100q60-40 120 0t96-6v36H0z" fill="#cdd1d8"/><path d="M0 110q70-26 140 2t76 0v18H0z" fill="#b1b6bf"/><rect x="40" y="70" width="40" height="34" fill="#fff" stroke="#6b717c" stroke-width="2"/><path d="M34 72l26-22 26 22z" fill="#e3192c"/><rect x="54" y="84" width="12" height="20" fill="#6b717c"/></g></g><rect x="98" y="146" width="36" height="10" fill="#3a3e46"/></g><g transform="translate(0,170)"><rect width="232" height="146" rx="10" fill="#2b2e35"/><g transform="translate(8,8)"><clipPath id="c0170"><rect width="216" height="130" rx="4"/></clipPath><g clip-path="url(#c0170)"><rect width="216" height="130" fill="#2f333b"/><g fill="#e3192c"><rect x="18" y="70" width="10" height="40" rx="3"/><rect x="34" y="40" width="10" height="70" rx="3"/><rect x="50" y="58" width="10" height="52" rx="3"/><rect x="66" y="20" width="10" height="90" rx="3"/><rect x="82" y="46" width="10" height="64" rx="3"/><rect x="98" y="30" width="10" height="80" rx="3"/><rect x="114" y="64" width="10" height="46" rx="3"/><rect x="130" y="38" width="10" height="72" rx="3"/><rect x="146" y="52" width="10" height="58" rx="3"/><rect x="162" y="76" width="10" height="34" rx="3"/><rect x="178" y="50" width="10" height="60" rx="3"/><rect x="194" y="66" width="10" height="44" rx="3"/></g><g fill="#fff" opacity=".85"><rect x="18" y="64" width="10" height="4" rx="2"/><rect x="34" y="34" width="10" height="4" rx="2"/><rect x="50" y="52" width="10" height="4" rx="2"/><rect x="66" y="14" width="10" height="4" rx="2"/><rect x="82" y="40" width="10" height="4" rx="2"/><rect x="98" y="24" width="10" height="4" rx="2"/><rect x="114" y="58" width="10" height="4" rx="2"/><rect x="130" y="32" width="10" height="4" rx="2"/><rect x="146" y="46" width="10" height="4" rx="2"/><rect x="162" y="70" width="10" height="4" rx="2"/><rect x="178" y="44" width="10" height="4" rx="2"/><rect x="194" y="60" width="10" height="4" rx="2"/></g></g></g><rect x="98" y="146" width="36" height="10" fill="#3a3e46"/></g><g transform="translate(258,170)"><rect width="232" height="146" rx="10" fill="#2b2e35"/><g transform="translate(8,8)"><clipPath id="c258170"><rect width="216" height="130" rx="4"/></clipPath><g clip-path="url(#c258170)"><rect width="216" height="130" fill="#dfe2e7"/><g transform="translate(58,26)"><rect y="22" width="100" height="62" rx="4" fill="#2b2e35"/><path d="M0 22l94-20 4 16-98 4z" fill="#2b2e35"/><path d="M14 19l12-17M40 13l12-17M66 8l12-17" stroke="#fff" stroke-width="6"/><rect x="10" y="40" width="80" height="5" rx="2" fill="#e3192c"/><rect x="10" y="54" width="56" height="5" rx="2" fill="#8a909b"/></g></g></g><rect x="98" y="146" width="36" height="10" fill="#3a3e46"/></g><g transform="translate(516,170)"><rect width="232" height="146" rx="10" fill="#2b2e35"/><g transform="translate(8,8)"><clipPath id="c516170"><rect width="216" height="130" rx="4"/></clipPath><g clip-path="url(#c516170)"><rect width="216" height="130" fill="#eef0f3"/><circle cx="60" cy="40" r="15" fill="#e3192c"/><path d="M0 130l60-70 40 40 40-56 76 86z" fill="#9aa0aa"/><path d="M130 44l-14 20 12-4 10 8z" fill="#fff"/><path d="M0 130l90-46 60 30 66-24v40z" fill="#6b717c"/><path d="M150 30q5-4 10 0q5-4 10 0M170 20q4-3 8 0q4-3 8 0" stroke="#4a4f59" stroke-width="2" fill="none"/></g></g><rect x="98" y="146" width="36" height="10" fill="#3a3e46"/></g><g transform="translate(130,340)"><rect width="232" height="146" rx="10" fill="#2b2e35"/><g transform="translate(8,8)"><clipPath id="c130340"><rect width="216" height="130" rx="4"/></clipPath><g clip-path="url(#c130340)"><rect width="216" height="130" fill="#d3d7de"/><g stroke="#fff" stroke-width="2.5" fill="none"><rect x="10" y="10" width="196" height="110"/><path d="M108 10v110"/><circle cx="108" cy="65" r="20"/><rect x="10" y="40" width="26" height="50"/><rect x="180" y="40" width="26" height="50"/></g><g fill="#e3192c"><circle cx="70" cy="50" r="5"/><circle cx="84" cy="88" r="5"/><circle cx="140" cy="38" r="5"/></g><g fill="#2b2e35"><circle cx="128" cy="76" r="5"/><circle cx="160" cy="96" r="5"/></g><circle cx="112" cy="68" r="3.5" fill="#fff" stroke="#2b2e35"/></g></g><rect x="98" y="146" width="36" height="10" fill="#3a3e46"/></g><g transform="translate(388,340)"><rect width="232" height="146" rx="10" fill="#2b2e35"/><g transform="translate(8,8)"><clipPath id="c388340"><rect width="216" height="130" rx="4"/></clipPath><g clip-path="url(#c388340)"><rect width="216" height="130" fill="#f0f1f4"/><rect y="70" width="216" height="40" fill="#cfd3da"/><circle cx="108" cy="44" r="14" fill="#6b717c"/><path d="M80 92c0-18 12-28 28-28s28 10 28 28z" fill="#4a4f59"/><path d="M106 64l2 14 2-14z" fill="#e3192c"/><rect y="106" width="216" height="24" fill="#e3192c"/><rect x="8" y="113" width="34" height="10" rx="2" fill="#fff"/><rect x="50" y="115" width="120" height="6" rx="3" fill="#ffd4d8"/><rect x="8" y="8" width="38" height="16" rx="3" fill="#e3192c"/><text x="14" y="20" font-family="Arial" font-weight="700" font-size="11" fill="#fff">LIVE</text></g></g><rect x="98" y="146" width="36" height="10" fill="#3a3e46"/></g></svg></div>
+  <div class="wrap">
+    <div>
+      <h1>Live TV from your own country, on your Smart TV.</h1>
+      <p>StreamTV shows <mark class="hl">only the live channels that are legal to watch in your country</mark>. Every channel is checked before it's added, and the app checks <mark class="hl">which country your TV is in</mark>.</p>
+      <div class="cta"><a class="btn red" href="#channels">Find my country's channels</a><a class="btn ghost" href="#install">How to install</a></div>
+      <ul class="facts"><li>Samsung, LG, Android TV &amp; Fire TV</li><li>Works with your normal remote</li><li>No tracking, no account</li></ul>
+    </div>
+    <div class="tvpic" aria-hidden="true">
+      <svg viewBox="0 0 640 450" role="img">
+        <defs>
+          <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#151b28"/><stop offset="1" stop-color="#0d1119"/></linearGradient>
+          <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3192c" stop-opacity=".35"/><stop offset="1" stop-color="#e3192c" stop-opacity="0"/></linearGradient>
+          <linearGradient id="bez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a303c"/><stop offset="1" stop-color="#14171d"/></linearGradient>
+          <g id="card"><rect width="78" height="34" rx="7" fill="#1c2331"/><rect x="7" y="8" width="18" height="18" rx="4" fill="#2a3244"/><rect x="31" y="14" width="38" height="6" rx="3" fill="#56607a"/></g>
+        </defs>
+        <ellipse cx="320" cy="420" rx="250" ry="18" fill="#17191e" opacity=".12"/>
+        <rect x="270" y="370" width="100" height="40" fill="#9ca1ab"/><rect x="200" y="404" width="240" height="12" rx="6" fill="#b4b8c0"/>
+        <rect x="20" y="20" width="600" height="356" rx="14" fill="url(#bez)"/>
+        <rect x="32" y="32" width="576" height="332" rx="6" fill="url(#scr)"/>
+        <rect x="32" y="32" width="576" height="160" fill="url(#glow)"/>
+        <text x="58" y="72" fill="#fff" font-family="Inter,Arial" font-weight="800" font-size="17">Stream<tspan fill="#e3192c">TV</tspan></text>
+        <text x="58" y="112" fill="#fff" font-family="Inter,Arial" font-weight="800" font-size="26">Which country do you live in?</text>
+        <rect x="58" y="124" width="300" height="8" rx="4" fill="#3a4357"/>
+        <g transform="translate(58,152)">
+          <use href="#card"/><use href="#card" x="92"/><use href="#card" x="184"/><use href="#card" x="276"/><use href="#card" x="368"/>
+          <use href="#card" y="48"/><use href="#card" x="92" y="48"/><use href="#card" x="184" y="48"/><use href="#card" x="276" y="48"/><use href="#card" x="368" y="48"/>
+          <use href="#card" y="96"/><use href="#card" x="92" y="96"/><use href="#card" x="184" y="96"/><use href="#card" x="276" y="96"/><use href="#card" x="368" y="96"/>
+          <g transform="translate(-4,-4)"><rect width="86" height="42" rx="9" fill="#232b3b" stroke="#e3192c" stroke-width="3.5"/><rect x="11" y="12" width="18" height="18" rx="4" fill="#e3192c"/><text x="13" y="26" fill="#fff" font-family="Inter,Arial" font-weight="800" font-size="10">NL</text><text x="35" y="26" fill="#fff" font-family="Inter,Arial" font-size="10.5">Netherlands</text></g>
+        </g>
+        <g transform="translate(548,250) rotate(14)">
+          <rect width="56" height="170" rx="28" fill="#f3f4f6" stroke="#c9ccd2" stroke-width="2"/>
+          <circle cx="28" cy="46" r="17" fill="#e5e7eb"/><circle cx="28" cy="46" r="7" fill="#c9ccd2"/>
+          <circle cx="15" cy="88" r="5" fill="#e3192c"/><circle cx="41" cy="88" r="5" fill="#8a909b"/>
+          <rect x="14" y="106" width="28" height="7" rx="3.5" fill="#c9ccd2"/><rect x="14" y="120" width="28" height="7" rx="3.5" fill="#c9ccd2"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+.finder .wrap{display:grid;gap:26px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;max-width:760px}
+.pick label{display:block;font-weight:600;margin-bottom:8px}
+.pick input{width:100%;font:16px Inter,sans-serif;min-height:52px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+.pick input:focus{border-color:var(--red);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip b{font-size:12px;color:var(--red-ink)}
+.chip[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}.chip[aria-pressed=true] b{color:#fff}
+.chip:hover{border-color:#c9ccd2}
+.more{background:none;border:0;color:var(--red-ink);font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px;padding:0 6px}
+.result{background:rgba(255,255,255,.97);box-shadow:0 10px 30px rgba(23,25,30,.06);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px)}
+.rhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 18px;margin-bottom:18px}
+.rhead h3{font-size:26px;font-weight:800}
+.rhead .n{color:var(--mute)}
+.ok-tag{background:var(--red)!important;color:#fff!important}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red-ink)}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.ch{background:var(--panel2);border-radius:16px;padding:14px;display:grid;gap:10px}
+.ch .lg{height:72px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:24px;color:var(--mute);overflow:hidden}
+.ch .lg img{max-width:80%;max-height:56px;object-fit:contain}
+.ch .nm{font-weight:600;line-height:1.25}.ch .gr{font-size:13px;color:var(--mute)}
+.empty{display:grid;gap:14px;max-width:62ch}
+#dir .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+#dir .tools input{flex:1 1 260px;font:16px Inter,sans-serif;min-height:46px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#dir .tools input:focus{border-color:var(--red);outline:none}
+.st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;justify-self:start}
+.st.in{background:var(--red);color:#fff}
+.st.info{background:#fff;color:var(--mute);border:1px solid var(--line)}
+.ch{grid-template-rows:auto 1fr auto}
+#dir .ch{grid-template-rows:auto 1fr auto auto}
+.ch .web{font-size:13px;font-weight:600;color:var(--red-ink);text-decoration:none}
+.ch .web:hover{text-decoration:underline}
+.ch .net{font-size:12px;color:var(--mute)}
+.loadbar{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin-top:10px;max-width:420px}
+.loadbar i{display:block;height:100%;background:var(--red);width:0;transition:width .2s}
+.morech{margin-top:18px}
+.empty h3{font-size:24px}
+.empty p{margin:0;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:16px 0 0}
+@media(max-width:600px){.pick{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="finder band" id="channels">
+  <div class="wrap">
+    <div>
+      <h2>TV channels in every country</h2>
+      <p class="lead">Choose any country. You'll see <mark class="hl">which channels you can watch in StreamTV</mark> there, and <mark class="hl">every TV channel in that country</mark>, with a link to each broadcaster's official website.</p>
+    </div>
+    <form class="pick" id="pickForm" autocomplete="off">
+      <div><label for="q">Search your country</label><input id="q" list="countryList" placeholder="e.g. Netherlands, België, Türkiye…"></div>
+      <button class="btn red" type="submit">Show channels</button>
+      <datalist id="countryList"></datalist>
+    </form>
+    <div>
+      <div class="chips" id="chips" aria-label="Countries"></div>
+      <button class="more" id="moreBtn" type="button">Show all countries</button>
+    </div>
+    <div class="result" id="result" aria-live="polite"></div>
+    <div class="result" id="dir" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+.how{background:rgba(243,244,246,.94);border-block:1px solid var(--line)}
+.how .step{background:#fff;border:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:34px;counter-reset:s}
+.step{background:var(--bg);border-radius:20px;padding:26px;position:relative}
+.step .num{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;margin-bottom:16px}
+.step h3{font-size:21px;margin-bottom:8px}.step p{margin:0;color:var(--mute)}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="how band" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="lead">The first time you open StreamTV, it asks you <mark class="hl">two quick questions</mark>. That's all the setup there is.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Confirm your country</h3><p>StreamTV checks where your TV is and loads <mark class="hl">the channels that are legal there</mark>, sorted into News, Sport, Kids and more.</p></div>
+      <div class="step"><div class="num">2</div><h3>Add your provider (optional)</h3><p>If your TV provider gave you a playlist link (M3U), <mark class="hl">add it to see those channels too</mark>. Otherwise, just skip this step.</p></div>
+      <div class="step"><div class="num">3</div><h3>Watch with your remote</h3><p>Press <mark class="hl">OK to watch</mark>. ▲▼ or CH± changes channel, number keys jump straight to a channel, and the red button saves a favourite.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.inst .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.inst ol{margin:22px 0 0;padding:0;list-style:none;counter-reset:i;display:grid;gap:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.inst li{counter-increment:i;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.inst li::before{content:counter(i);width:32px;height:32px;border-radius:50%;border:2px solid var(--red);color:var(--red-ink);display:grid;place-items:center;font-weight:800;font-size:15px}
+.year{background:#fff;box-shadow:0 10px 30px rgba(23,25,30,.06);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);align-self:start}
+.year h3{font-size:22px;margin-bottom:8px}.year p{color:var(--mute);margin:0 0 16px}
+.model{font:600 22px/1.2 Inter,sans-serif;letter-spacing:.04em;background:var(--bg);padding:14px 16px;border-radius:12px;margin-bottom:14px;overflow-wrap:anywhere}
+.model mark{background:var(--red);color:#fff;border-radius:5px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:500}
+.ok{color:var(--red-ink);font-weight:600}.no{color:var(--mute)}
+@media(max-width:860px){.inst .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
+</style>
+<section class="inst band" id="install">
+  <div class="wrap">
+    <div>
+      <h2>Install StreamTV on your TV</h2>
+      <p class="lead">Choose your TV brand. You'll need <mark class="hl">an internet connection</mark> and a TV from the list on the right.</p>
+      <div class="tabs" role="tablist" id="brandTabs">
+        <button class="chip" role="tab" aria-pressed="true" data-b="samsung">Samsung</button>
+        <button class="chip" role="tab" aria-pressed="false" data-b="lg">LG</button>
+        <button class="chip" role="tab" aria-pressed="false" data-b="android">Android TV / Google TV</button>
+        <button class="chip" role="tab" aria-pressed="false" data-b="fire">Amazon Fire TV</button>
+      </div>
+      <ol id="steps"></ol>
+    </div>
+    <aside class="year">
+      <h3>Is my TV supported?</h3>
+      <p>StreamTV is only offered <mark class="hl">through each brand's official app store</mark>, and only in countries where it's legal.</p>
+      <table class="stack">
+        <thead><tr><th>TV</th><th>Supported</th><th>How to check</th></tr></thead>
+        <tbody>
+          <tr><td>Samsung</td><td class="ok">2017 and newer</td><td>Model number letter M, N, R, T, A, B, C, D or F (e.g. UE55<strong>A</strong>U7100)</td></tr>
+          <tr><td>LG</td><td class="ok">2018 and newer</td><td>webOS 4 or later: Settings › General › About This TV</td></tr>
+          <tr><td>Sony, Philips, TCL, Hisense and other Android / Google TVs</td><td class="ok">Android TV 7 or later</td><td>Settings › About › Android TV OS version</td></tr>
+          <tr><td>Amazon Fire TV and Fire TV Stick</td><td class="ok">Current models</td><td>Settings › My Fire TV › About</td></tr>
+          <tr><td>Apple TV, Roku</td><td class="no">Not yet</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </aside>
+  </div>
+</section>
+
+<style>
+.help{background:rgba(243,244,246,.94);border-block:1px solid var(--line)}
+.help details{background:#fff;border:1px solid var(--line)}
+.faq{display:grid;gap:12px;margin-top:30px;max-width:860px}
+details{background:var(--bg);border-radius:16px;padding:0 22px}
+summary{cursor:pointer;font-weight:600;font-size:17px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;color:var(--red-ink);font-weight:400;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 0 20px;color:var(--mute);max-width:68ch}
+</style>
+<section class="help band" id="help">
+  <div class="wrap">
+    <h2>Help and questions</h2>
+    <div class="faq">
+      <details><summary>Are the channels legal to watch?</summary><p>Yes. A channel only goes on your country's list <mark class="hl">after we've confirmed it's licensed for that country</mark> or is a broadcaster's own official free stream. We don't include unofficial re-streams or adult channels.</p></details>
+      <details><summary>Why can't I choose another country?</summary><p>Channels are licensed per country. The app checks <mark class="hl">which country your TV is in</mark> and only shows that country's channels, so what you watch is always legal where you are.</p></details>
+      <details><summary>StreamTV says it isn't available in my country.</summary><p>We only launch in a country <mark class="hl">once we've confirmed the app and its channels are legal there</mark>. Until then, the app won't play anything in that country. Check this page for updates.</p></details>
+      <details><summary>A channel won't play.</summary><p>The app automatically tries the channel's backup links first. Our checker also <mark class="hl">tests every channel every 3 hours</mark>, from inside each country, and hides channels that stop working until they're fixed. Meanwhile, press ▲ or ▼ to try another channel, or open Settings › Reload channels to get the latest list.</p></details>
+      <details><summary>Can I use my own TV provider's playlist?</summary><p>Yes, if your provider gives you a playlist link (M3U). Add it under Settings › Own playlist. <mark class="hl">It must come from a provider you subscribe to legally.</mark></p></details>
+      <details><summary>Which remote buttons can I use?</summary><p>Arrows and OK move around and choose. <mark class="hl">▲▼ or CH± changes channel</mark>, number keys jump to a channel, the red button adds a favourite, and Back returns to the list. On LG you can also point with the Magic Remote.</p></details>
+      <details><summary>Does StreamTV collect my data?</summary><p><mark class="hl">No tracking and no account.</mark> Your country, favourites and history stay on your TV. See Privacy below.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+.priv dl,.priv .lead{max-width:860px}
+.priv dl{display:grid;gap:18px;margin:26px 0 0}
+.priv dt{font-weight:700;font-size:18px}
+.priv dd{margin:4px 0 0;color:var(--mute)}
+</style>
+<section class="priv band" id="privacy">
+  <div class="wrap">
+    <h2>Privacy</h2>
+    <p class="lead">StreamTV is built to <mark class="hl">collect as little as possible</mark>.</p>
+    <dl>
+      <dt>What's stored</dt><dd>Your country, favourites, recently watched channels and your playlist link if you added one. <mark class="hl">All of it stays on your TV.</mark> Settings › Reset deletes it.</dd>
+      <dt>What we don't do</dt><dd><mark class="hl">No accounts, no tracking, no advertising IDs.</mark> We don't sell or share data.</dd>
+      <dt>Country check</dt><dd>The app uses your TV's region setting, or our server's check of your internet connection, <mark class="hl">only to choose which channels are legal for you</mark>. We don't keep a record of it.</dd>
+      <dt>When a channel doesn't work</dt><dd>The app sends an anonymous note with only the channel name, your country and the type of TV, so our checker can fix or hide that channel. <mark class="hl">Nothing that identifies you or your TV is sent.</mark></dd>
+      <dt>This website</dt><dd>Your chosen country is remembered in your browser so you don't have to pick it again. There are no tracking cookies.</dd>
+    </dl>
+  </div>
+</section>
+
+<style>
+footer{background:#e9ebee;color:var(--mute);font-size:14px;border-top:4px solid var(--red)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px}
+footer .logo{color:var(--ink)}
+footer p{margin:0;max-width:70ch}
+@media(max-width:700px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="band"><div class="wrap">
+  <div><a class="logo" href="#top">Stream<span>TV</span></a></div>
+  <p>StreamTV only shows <mark class="hl">channels that are legal in your country</mark> and is only available in countries where we've confirmed it's legal. Playlists you add yourself must come from a provider you subscribe to legally. Samsung, LG, Android TV, Google TV and Fire TV are trademarks of their owners; StreamTV is not made by them.</p>
+</div></footer>
+
+<script>
+{
+const COUNTRIES=[["nl","Netherlands"],["be","Belgium"],["de","Germany"],["fr","France"],["uk","United Kingdom"],["ie","Ireland"],["es","Spain"],["pt","Portugal"],["it","Italy"],["ch","Switzerland"],["at","Austria"],["lu","Luxembourg"],["dk","Denmark"],["se","Sweden"],["no","Norway"],["fi","Finland"],["pl","Poland"],["cz","Czechia"],["sk","Slovakia"],["hu","Hungary"],["ro","Romania"],["bg","Bulgaria"],["gr","Greece"],["hr","Croatia"],["rs","Serbia"],["ba","Bosnia & Herzegovina"],["al","Albania"],["mk","North Macedonia"],["si","Slovenia"],["ua","Ukraine"],["tr","Türkiye"],["cy","Cyprus"],["ma","Morocco"],["dz","Algeria"],["tn","Tunisia"],["eg","Egypt"],["sa","Saudi Arabia"],["ae","UAE"],["qa","Qatar"],["iq","Iraq"],["sy","Syria"],["lb","Lebanon"],["ir","Iran"],["af","Afghanistan"],["pk","Pakistan"],["in","India"],["bd","Bangladesh"],["id","Indonesia"],["my","Malaysia"],["ph","Philippines"],["vn","Vietnam"],["th","Thailand"],["cn","China"],["jp","Japan"],["kr","South Korea"],["au","Australia"],["nz","New Zealand"],["us","United States"],["ca","Canada"],["mx","Mexico"],["br","Brazil"],["ar","Argentina"],["co","Colombia"],["cl","Chile"],["pe","Peru"],["ve","Venezuela"],["sr","Suriname"],["cw","Curaçao"],["ng","Nigeria"],["gh","Ghana"],["ke","Kenya"],["za","South Africa"],["et","Ethiopia"],["so","Somalia"],["er","Eritrea"],["cv","Cape Verde"]];
+// Extra names people may type
+const ALIAS={"nederland":"nl","holland":"nl","belgië":"be","belgie":"be","belgique":"be","deutschland":"de","england":"uk","great britain":"uk","britain":"uk","españa":"es","espana":"es","turkey":"tr","türkiye":"tr","turkiye":"tr","maroc":"ma","usa":"us","america":"us","schweiz":"ch","suisse":"ch","österreich":"at","sverige":"se","norge":"no","danmark":"dk","polska":"pl","italia":"it","ελλάδα":"gr","emirates":"ae"};
+// Where the approved lists live (same files the TV app reads)
+const LIST_BASE="channels/";
+// Channel directory: your own copy first (made by tools/update_directory.py), then the public iptv-org database
+const DIR_BASE="directory/";
+const DIR_API="https://iptv-org.github.io/api/";
+const ALLC=COUNTRIES.slice();
+let dirIndex=null,dirAll=null,dirData=[],dirQ="",dirCat="all",dirShown=48,dirToken=0;
+// Countries where StreamTV is available (keep the same as LAUNCH_COUNTRIES in the app)
+const LAUNCH=["nl"];
+const STEPS={
+  samsung:["Press <b>Home</b> on your remote and open <b>Apps</b>.","Select the search icon and type <b>StreamTV</b>.","Choose StreamTV and select <b>Install</b>, then <b>Add to Home</b>.","Open StreamTV and confirm your country."],
+  lg:["Press <b>Home</b> on your remote and open the <b>Apps</b> (LG Content Store).","Search for <b>StreamTV</b>.","Select <b>Install</b>.","Open StreamTV from your home screen and confirm your country."],
+  android:["On the home screen, open <b>Apps</b> or <b>Google Play Store</b>.","Search for <b>StreamTV</b>.","Select <b>Install</b>.","Open StreamTV and confirm your country."],
+  fire:["On the home screen, select <b>Find</b> › <b>Search</b>.","Type <b>StreamTV</b> and choose it from the Amazon Appstore.","Select <b>Get</b> or <b>Download</b>.","Open StreamTV and confirm your country."]};
+function showSteps(b){document.getElementById("steps").innerHTML=STEPS[b].map(t=>`<li><span>${t}</span></li>`).join("");
+  for(const x of document.querySelectorAll("#brandTabs .chip"))x.setAttribute("aria-pressed",x.dataset.b===b)}
+document.getElementById("brandTabs").addEventListener("click",e=>{const t=e.target.closest("[data-b]");if(t)showSteps(t.dataset.b)});
+showSteps(/LG|Web0S/i.test(navigator.userAgent)?"lg":/Android/i.test(navigator.userAgent)?"android":"samsung");
+const $=id=>document.getElementById(id);
+for(const t of document.querySelectorAll("table.stack")){const h=[...t.rows[0].cells].map(c=>c.textContent);for(const r of [...t.rows].slice(1))[...r.cells].forEach((c,i)=>c.dataset.l=h[i])}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nameOf=c=>(ALLC.find(x=>x[0]===c)||[c,c.toUpperCase()])[1];
+const inName=n=>/^(Netherlands|United Kingdom|United States|UAE|Philippines|Czech Republic|Bahamas|Maldives)$/.test(n)?"the "+n:n;
+let showAll=false,current=null,catSel="all",chans=[],isExample=false;
+
+function fillList(){$("countryList").innerHTML=ALLC.map(c=>`<option value="${esc(c[1])}">`).join("")}
+fillList();
+
+function parseM3U(t){
+  const out=[];let cur=null;
+  for(const raw of String(t).replace(/\r/g,"").split("\n")){
+    const l=raw.trim();if(!l)continue;
+    if(l.startsWith("#EXTINF")){cur={a:{}};for(const m of l.matchAll(/([a-zA-Z0-9_-]+)="([^"]*)"/g))cur.a[m[1].toLowerCase()]=m[2];let q=false,i=0;for(;i<l.length;i++){if(l[i]=='"')q=!q;else if(l[i]==","&&!q)break}cur.n=l.slice(i+1).trim()}
+    else if(!l.startsWith("#")&&cur){out.push({name:cur.n.replace(/\s*\((\d{3,4}[pi])\)/gi,"").replace(/\s*\[[^\]]*\]/g,"").trim(),id:(cur.a["tvg-id"]||"").toLowerCase(),logo:cur.a["tvg-logo"]||"",groups:(cur.a["group-title"]||"Other").split(";").map(g=>g.trim()||"Other")});cur=null}
+  }
+  return out;
+}
+
+function guess(){
+  try{const s=localStorage.getItem("streamtv.site.country");if(s)return s}catch(e){}
+  const langs=navigator.languages||[navigator.language||""];
+  for(const l of langs){const r=(l.split("-")[1]||"").toLowerCase().replace("gb","uk");if(ALLC.some(c=>c[0]===r))return r}
+  return "nl";
+}
+
+function renderChips(){
+  const top=["nl","be","de","fr","uk","es","it","tr","ma","pl","us"];
+  const list=showAll?ALLC:ALLC.filter(c=>top.includes(c[0])||c[0]===current||LAUNCH.includes(c[0]));
+  $("chips").innerHTML=list.map(c=>`<button type="button" class="chip" data-c="${c[0]}" aria-pressed="${c[0]===current}"><b>${c[0].toUpperCase()}</b>${esc(c[1])}${LAUNCH.includes(c[0])?" ✓":""}</button>`).join("");
+  $("moreBtn").textContent=showAll?"Show fewer countries":`Show all ${ALLC.length} countries`;
+}
+
+async function choose(code){
+  current=code;catSel="all";
+  try{localStorage.setItem("streamtv.site.country",code)}catch(e){}
+  renderChips();
+  $("result").innerHTML=`<p class="note">Loading channels for ${esc(nameOf(code))}…</p>`;
+  chans=[];isExample=false;
+  try{
+    const r=await fetch(LIST_BASE+code+".m3u",{cache:"no-store"});
+    if(r.ok){const t=await r.text();isExample=/#STREAMTV-EXAMPLE/.test(t);chans=parseM3U(t)}
+  }catch(e){}
+  renderResult();
+  loadDirectory(code);
+}
+
+/* ---------- channel directory (every country) ---------- */
+async function loadIndex(){
+  try{
+    const r=await fetch(DIR_BASE+"index.json");
+    if(!r.ok)return;
+    dirIndex=await r.json();
+    for(const c of dirIndex){const ex=ALLC.find(x=>x[0]===c.code);if(!ex)ALLC.push([c.code,c.name]);}
+    ALLC.sort((a,b)=>a[1].localeCompare(b[1]));
+    fillList();renderChips();
+  }catch(e){}
+}
+
+async function fetchJsonWithProgress(url,onPct){
+  const r=await fetch(url);if(!r.ok)throw new Error(r.status);
+  const total=+r.headers.get("Content-Length")||0;
+  if(!r.body||!r.body.getReader)return r.json();
+  const rd=r.body.getReader();const parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onPct(got,total)}
+  const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+  return JSON.parse(new TextDecoder().decode(all));
+}
+
+async function loadDirectory(code){
+  const my=++dirToken;dirQ="";dirCat="all";dirShown=48;dirData=[];
+  const name=nameOf(code);
+  $("dir").innerHTML=`<div class="rhead"><h3>Every TV channel in ${esc(inName(name))}</h3></div><p class="note" id="dirMsg">Loading the channel directory…</p><div class="loadbar"><i id="dirBar"></i></div>`;
+  let list=null;
+  try{const r=await fetch(DIR_BASE+code+".json");if(r.ok)list=await r.json()}catch(e){}
+  if(!list){
+    try{
+      if(!dirAll){
+        const iso=(code==="uk"?"GB":code.toUpperCase());
+        const [chs,logos]=await Promise.all([
+          fetchJsonWithProgress(DIR_API+"channels.json",(g,t)=>{if(my!==dirToken)return;const m=$("dirMsg");if(m)m.textContent=`Loading the full channel database… ${(g/1048576).toFixed(1)} MB`+(t?` of ${(t/1048576).toFixed(1)} MB`:"");const b=$("dirBar");if(b&&t)b.style.width=(100*g/t)+"%"}),
+          fetch(DIR_API+"logos.json").then(r=>r.ok?r.json():[]).catch(()=>[])]);
+        const best={};for(const l of logos){if(!best[l.channel]||(!l.feed&&best[l.channel].feed))best[l.channel]=l}
+        dirAll={};
+        for(const c of chs){
+          if(c.is_nsfw||c.closed||!c.country)continue;
+          const k=c.country.toLowerCase()==="gb"?"uk":c.country.toLowerCase();
+          (dirAll[k]=dirAll[k]||[]).push({id:c.id,name:c.name,logo:(best[c.id]&&best[c.id].url)||c.logo||"",categories:c.categories||[],network:c.network||"",website:c.website||""});
+        }
+        for(const k in dirAll)dirAll[k].sort((a,b)=>a.name.localeCompare(b.name));
+      }
+      list=dirAll[code]||[];
+    }catch(e){
+      if(my!==dirToken)return;
+      $("dir").innerHTML=`<div class="empty"><h3>The channel directory couldn't load</h3><p>Please check your internet connection and try again later.</p></div>`;
+      return;
+    }
+  }
+  if(my!==dirToken)return;
+  dirData=list.filter(c=>!c.is_nsfw);
+  renderDirectory();
+}
+
+function inApp(c){
+  if(!LAUNCH.includes(current))return false;
+  const id=(c.id||"").toLowerCase(),nm=c.name.toLowerCase();
+  return chans.some(a=>(a.id&&a.id===id)||a.name.toLowerCase()===nm);
+}
+
+const CAT_NAMES={general:"General",news:"News",sports:"Sport",kids:"Kids",music:"Music",movies:"Movies",series:"Series",documentary:"Documentary",entertainment:"Entertainment",religious:"Religious",education:"Education",lifestyle:"Lifestyle",culture:"Culture",business:"Business",legislative:"Parliament",cooking:"Cooking",travel:"Travel",weather:"Weather",shop:"Shopping",comedy:"Comedy",family:"Family",animation:"Animation",auto:"Cars",outdoor:"Outdoor",science:"Science",classic:"Classic",relax:"Relax"};
+const catName=c=>CAT_NAMES[c]||c.charAt(0).toUpperCase()+c.slice(1);
+
+function renderDirectory(keepFocus){
+  const name=nameOf(current);
+  if(!dirData.length){
+    $("dir").innerHTML=`<div class="empty"><h3>No TV channels listed for ${esc(name)}</h3><p>The public directory doesn't list any channels for this country yet.</p></div>`;
+    return;
+  }
+  const counts={};for(const c of dirData)for(const k of c.categories)counts[k]=(counts[k]||0)+1;
+  const cats=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,10);
+  const q=dirQ.trim().toLowerCase();
+  const match=dirData.filter(c=>(dirCat==="all"||c.categories.includes(dirCat))&&(!q||c.name.toLowerCase().includes(q)||(c.network||"").toLowerCase().includes(q)));
+  const inCount=dirData.filter(inApp).length;
+  const shown=match.slice(0,dirShown);
+  $("dir").innerHTML=`<div class="rhead"><h3>Every TV channel in ${esc(inName(name))}</h3><span class="n">${dirData.length.toLocaleString()} channels</span>${inCount?`<span class="tag ok-tag">${inCount} in StreamTV</span>`:""}</div>
+   <p class="note" style="margin:-8px 0 16px">Channels marked <mark class="hl">In StreamTV</mark> are approved and legal to watch in the app. The others are listed for information: watch them through the broadcaster's own website or app.</p>
+   <div class="tools"><input id="dirSearch" type="search" placeholder="Search channels in ${esc(inName(name))}…" value="${esc(dirQ)}" aria-label="Search channels"></div>
+   <div class="cats">${["all",...cats].map(c=>`<button type="button" class="chip" data-dcat="${esc(c)}" aria-pressed="${c===dirCat}">${c==="all"?"All":esc(catName(c))+` <span class="n">${counts[c]}</span>`}</button>`).join("")}</div>
+   ${match.length?`<div class="grid">${shown.map(c=>{const ok=inApp(c);let host="";try{host=c.website?new URL(c.website).hostname.replace(/^www\./,""):""}catch(e){}
+     return `<div class="ch"><div class="lg">${c.logo?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(c.logo)}">`:""}<span>${esc(c.name.split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase())}</span></div>
+       <div><div class="nm">${esc(c.name)}</div><div class="gr">${esc(c.categories.map(catName).join(" · ")||"General")}</div>${c.network?`<div class="net">${esc(c.network)}</div>`:""}</div>
+       <span class="st ${ok?"in":"info"}">${ok?"▶ In StreamTV":"Not in StreamTV"}</span>
+       ${host?`<a class="web" href="${esc(c.website)}" target="_blank" rel="noopener">${esc(host)} ↗</a>`:""}</div>`}).join("")}</div>`
+     :`<p class="note">No channels match “${esc(dirQ)}”.</p>`}
+   ${match.length>dirShown?`<button class="btn ghost morech" type="button" id="dirMore">Show more (${(match.length-dirShown).toLocaleString()} left)</button>`:""}
+   <p class="note">Directory from the public <a href="https://github.com/iptv-org/database" target="_blank" rel="noopener">iptv-org database</a>. Adult and closed channels are left out.</p>`;
+  for(const img of $("dir").querySelectorAll(".lg img")){img.onload=()=>{const s=img.nextElementSibling;if(s)s.remove()};img.onerror=()=>img.remove()}
+  if(keepFocus){const i=$("dirSearch");i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}
+
+function renderResult(){
+  const name=nameOf(current);
+  if(!LAUNCH.includes(current)){
+    $("result").innerHTML=`<div class="empty"><h3>StreamTV isn't available in ${esc(inName(name))} yet</h3>
+      <p>We only launch in a country <mark class="hl">once we've confirmed the app and its channels are legal there</mark>. Until then, StreamTV can't be installed or used in ${esc(inName(name))}.</p>
+      <p>Check this page again later. We're working on more countries.</p></div>`;
+    return;
+  }
+  if(!chans.length){
+    $("result").innerHTML=`<div class="empty"><h3>Channels for ${esc(name)} are coming soon</h3>
+      <p>StreamTV is available in ${esc(inName(name))}, and we're <mark class="hl">checking channels before adding them</mark>. They'll appear here and in the TV app at the same time.</p>
+      <p>Meanwhile, if your TV provider gives you a playlist link (M3U), you can add it in the app under Settings › Own playlist.</p></div>`;
+    return;
+  }
+  const cats=[...new Set(chans.flatMap(c=>c.groups))].sort();
+  const shown=catSel==="all"?chans:chans.filter(c=>c.groups.includes(catSel));
+  $("result").innerHTML=`<div class="rhead"><h3>${esc(name)}</h3><span class="tag ok-tag">Available</span><span class="n">${chans.length} legal channel${chans.length>1?"s":""}</span>${isExample?'<span class="tag">Example list for preview</span>':""}</div>
+   <div class="cats">${["all",...cats].map(c=>`<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c===catSel}">${c==="all"?"All":esc(c)}</button>`).join("")}</div>
+   <div class="grid">${shown.map(c=>`<div class="ch"><div class="lg">${c.logo?`<img alt="" src="${esc(c.logo)}">`:esc(c.name.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase())}</div><div><div class="nm">${esc(c.name)}</div><div class="gr">${esc(c.groups.join(" · "))}</div></div></div>`).join("")}</div>
+   <p class="note">These are <mark class="hl">exactly the channels the StreamTV app shows in ${esc(inName(name))}</mark>.</p>`;
+  for(const img of $("result").querySelectorAll(".lg img"))img.onerror=()=>{img.remove()};
+}
+
+function findCode(text){
+  const t=text.trim().toLowerCase();if(!t)return null;
+  if(ALIAS[t])return ALIAS[t];
+  const exact=ALLC.find(c=>c[1].toLowerCase()===t||c[0]===t);if(exact)return exact[0];
+  const part=ALLC.find(c=>c[1].toLowerCase().startsWith(t))||ALLC.find(c=>c[1].toLowerCase().includes(t));
+  return part?part[0]:null;
+}
+
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)choose(b.dataset.c)});
+$("dir").addEventListener("click",e=>{const b=e.target.closest("[data-dcat]");if(b){dirCat=b.dataset.dcat;dirShown=48;renderDirectory()}
+  if(e.target.id==="dirMore"){dirShown+=96;renderDirectory()}});
+let dirTimer;$("dir").addEventListener("input",e=>{if(e.target.id!=="dirSearch")return;dirQ=e.target.value;clearTimeout(dirTimer);dirTimer=setTimeout(()=>{dirShown=48;renderDirectory(true)},180)});
+$("result").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){catSel=b.dataset.cat;renderResult()}});
+$("moreBtn").addEventListener("click",()=>{showAll=!showAll;renderChips()});
+$("pickForm").addEventListener("submit",e=>{e.preventDefault();const c=findCode($("q").value);
+  if(c){choose(c);$("q").value=""}else $("result").innerHTML=`<div class="empty"><h3>We couldn't find that country</h3><p>Try its English name, or choose from the list above.</p></div>`});
+$("q").addEventListener("change",()=>{const c=ALLC.find(x=>x[1]===$("q").value);if(c){choose(c[0]);$("q").value=""}});
+
+loadIndex().then(()=>choose(guess()));
+}
+</script>
+</body>
+</html>

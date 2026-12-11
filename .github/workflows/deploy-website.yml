@@ -1,0 +1,48 @@
+# Publishes the website/ folder to GitHub Pages:
+#   https://<your-user>.github.io/<repo>/            the website (every country's channels)
+#   https://<your-user>.github.io/<repo>/channels/   the channel lists the TV app reads
+# Runs on every push to main and after each bot run (bot commits don't trigger pushes).
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Check channels", "Update channel directory"]
+    types: [completed]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Make sure the app's channel lists are on the site
+        run: |
+          mkdir -p website/channels
+          for f in www/channels/*.m3u; do
+            name=$(basename "$f")
+            case "$name" in _*) continue;; esac
+            [ -f "website/channels/$name" ] || cp "$f" "website/channels/$name"
+          done
+          touch website/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website
+      - id: deployment
+        uses: actions/deploy-pages@v4
