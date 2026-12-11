@@ -1,24 +1,43 @@
 # Accepts Dependabot's updates of the GitHub Actions automatically, but only
-# after every test has passed on the update.
+# after every test has passed on the update. A daily retry merges updates whose
+# first merge attempt failed (for example because another update changed main).
 name: Dependabot auto-merge
 
 on:
   pull_request:
+  schedule:
+    - cron: "47 7 * * *"
+  workflow_dispatch: {}
 
 permissions:
   contents: write
   pull-requests: write
+  checks: read
 
 jobs:
   tests:
-    if: github.actor == 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
     uses: ./.github/workflows/tests.yml
 
   merge:
     needs: tests
-    if: github.actor == 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh pr merge "${{ github.event.pull_request.html_url }}" --squash --delete-branch
+
+  retry:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for n in $(gh pr list -R "$REPO" --author "app/dependabot" --state open --json number --jq '.[].number'); do
+            if gh pr checks "$n" -R "$REPO" --required=false 2>/dev/null | grep -q "fail"; then echo "#$n: tests failed, not merging"; continue; fi
+            if gh pr checks "$n" -R "$REPO" 2>/dev/null | grep -qi "pending"; then echo "#$n: tests still running"; continue; fi
+            gh pr merge "$n" -R "$REPO" --squash --delete-branch && echo "#$n merged" || echo "#$n can't merge yet (Dependabot will update it)"
+          done
