@@ -11,6 +11,7 @@ on:
     workflows: ["Check channels", "Update channel directory"]
     types: [completed]
   workflow_dispatch: {}
+  workflow_call: {}             # used by the monthly release
 
 permissions:
   contents: read

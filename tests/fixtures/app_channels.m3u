@@ -1,0 +1,21 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="N24" tvg-logo="demo/logo1.svg" group-title="News",News 24 (1080p)
+demo/ch1.webm
+#EXTINF:-1 tvg-id="SPORT" tvg-logo="demo/logo2.svg" group-title="Sport",Sport HD
+demo/ch2.webm
+#EXTINF:-1 tvg-id="KIDS" tvg-logo="demo/logo3.svg" group-title="Kids",Kids TV
+demo/ch3.webm
+#EXTINF:-1 tvg-id="NAT" tvg-logo="demo/logo4.svg" group-title="Documentary",Nature
+demo/ch4.webm
+#EXTINF:-1 group-title="News",Offline Channel
+demo/missing.webm
+#EXTINF:-1 group-title="News" streamtv-countries="be",Belgium-only Channel
+demo/ch2.webm?be=1
+#EXTINF:-1 group-title="XXX",Adult Channel
+demo/ch3.webm?adult=1
+#EXTINF:-1 group-title="News",HLS Test Channel
+demo/test.m3u8
+#EXTINF:-1 group-title="Sport" streamtv-backup="demo/nothere2.webm|demo/ch2.webm?backup=1",Backup Test Channel
+demo/nothere.webm
+#EXTINF:-1 tvg-id="allbad.nl" group-title="Sport" streamtv-backup="demo/nothere3.webm",All Links Broken
+demo/nothere4.webm

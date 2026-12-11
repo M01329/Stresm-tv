@@ -18,7 +18,7 @@
 
   /* ---------- helpers ---------- */
   function show(screen) {
-    ["onboard", "home", "settings", "player", "blocked", "privacy"].forEach(function (s) {
+    ["onboard", "home", "settings", "player", "blocked", "privacy", "whatsnew", "review"].forEach(function (s) {
       $("screen-" + s).classList.toggle("hidden", s !== screen);
     });
     state.screen = screen;
@@ -115,6 +115,7 @@
 
   // Legal filter: hide adult groups and channels licensed for other countries
   function allowedHere(c) {
+    if (Updates.isHidden(c)) return false;     // hidden by a monthly patch
     var here = Store.get("country");
     for (var i = 0; i < c.groups.length; i++) {
       if (CONFIG.BLOCKED_GROUPS.indexOf(c.groups[i].toLowerCase()) >= 0) return false;
@@ -352,6 +353,134 @@
     startCurrent();
   }
 
+  /* ---------- what's new & update notices ---------- */
+  function showWhatsNew(from) {
+    var L = Updates.local();
+    state.whatsNewFrom = from;
+    $("wn-title").textContent = "What's new in StreamTV " + L.version;
+    $("wn-date").textContent = L.name || L.date || "";
+    var ul = $("wn-notes"); ul.innerHTML = "";
+    (L.notes || []).forEach(function (n) { ul.appendChild(el("li", "", n)); });
+    var up = $("wn-update");
+    if (Updates.updateAvailable()) { up.textContent = "Version " + Updates.remote().version + " is already available. Your TV installs it from its app store."; up.classList.remove("hidden"); }
+    else up.classList.add("hidden");
+    Store.set("lastSeenVersion", L.version);
+    show("whatsnew");
+    Nav.first("#wn-ok");
+  }
+
+  function closeWhatsNew() {
+    if (state.whatsNewFrom === "settings") { openSettings(); Nav.first("#set-whatsnew"); }
+    else openHome();
+  }
+
+  // Runs once after the app has started and the home screen is showing
+  function afterStart() {
+    var L = Updates.local();
+    var seen = Store.get("lastSeenVersion");
+    if (!seen) { Store.set("lastSeenVersion", L.version); }          // new install: nothing to announce
+    else if (Updates.cmp(L.version, seen) > 0) { showWhatsNew("home"); return; }
+    if (Updates.mustUpdate()) { toast("Please update StreamTV from your TV's app store to keep watching smoothly.", 6000); return; }
+    var m = Updates.message();
+    if (m) { Store.set("seenMessage", m.id); toast(m.text, 6000); return; }
+    var Rm = Updates.remote();
+    if (Updates.updateAvailable() && Store.get("toldUpdate") !== Rm.version) {
+      Store.set("toldUpdate", Rm.version);
+      toast("StreamTV " + Rm.version + " is available. Your TV installs it from its app store.", 5000);
+      return;
+    }
+    if (typeof maybeAskReview === "function") maybeAskReview();
+  }
+
+  /* ---------- review: stars + three questions that guide maintenance ---------- */
+  var REVIEW = [
+    { key: "find", q: "How easy is it to find your channels?", options: [["easy", "Very easy"], ["ok", "OK"], ["hard", "Hard"]] },
+    { key: "failures", q: "Do channels stop or fail to play?", options: [["never", "Never"], ["sometimes", "Sometimes"], ["often", "Often"]] },
+    { key: "improve", q: "What should we improve first?", options: [["channels", "More channels"], ["quality", "Picture quality"], ["speed", "Speed"], ["remote", "Remote control"], ["other", "Something else"]] }
+  ];
+
+  function maybeAskReview() {
+    var v = Updates.local().version;
+    if (Store.get("reviewedVersion") === v) return;
+    if ((Store.get("launches") || 0) < 5 || (Store.get("recent") || []).length < 3) return;
+    var last = Store.get("reviewAskedAt") || 0;
+    if (Date.now() - last < 30 * 86400000) return;
+    Store.set("reviewAskedAt", Date.now());
+    startReview("home");
+  }
+
+  function startReview(from) {
+    state.review = { from: from, step: 0, stars: 0, answers: {} };
+    show("review");
+    renderReview();
+  }
+
+  function renderReview() {
+    var r = state.review, box = $("rv-options");
+    box.innerHTML = "";
+    if (r.step === 0) {
+      $("rv-step").textContent = "1 of 4";
+      $("rv-q").textContent = "How do you like StreamTV?";
+      for (var i = 1; i <= 5; i++) {
+        (function (n) {
+          var b = el("button", "focusable btn star", "★");
+          b.dataset.stars = n;
+          b.onfocusin = function () { lightStars(n); };
+          b.onclick = function () { r.stars = n; r.step = 1; renderReview(); };
+          box.appendChild(b);
+        })(i);
+      }
+      Nav.focus(box.children[3]);
+      return;
+    }
+    if (r.step <= REVIEW.length) {
+      var q = REVIEW[r.step - 1];
+      $("rv-step").textContent = (r.step + 1) + " of 4";
+      $("rv-q").textContent = q.q;
+      q.options.forEach(function (o) {
+        var b = el("button", "focusable btn", o[1]);
+        b.dataset.answer = o[0];
+        b.onclick = function () { r.answers[q.key] = o[0]; r.step++; renderReview(); };
+        box.appendChild(b);
+      });
+      Nav.focus(box.firstChild);
+      return;
+    }
+    // done
+    sendReview(r);
+    Store.set("reviewedVersion", Updates.local().version);
+    $("rv-step").textContent = "";
+    $("rv-q").textContent = "Thank you! Your answers help us improve StreamTV every month.";
+    var ok = el("button", "focusable btn primary", "OK");
+    ok.onclick = closeReview;
+    box.appendChild(ok);
+    Nav.focus(ok);
+  }
+
+  function lightStars(n) {
+    var stars = $("rv-options").querySelectorAll(".star");
+    for (var i = 0; i < stars.length; i++) stars[i].classList.toggle("lit", i < n);
+  }
+
+  function sendReview(r) {
+    var body = { version: Updates.local().version, platform: Platform.name, country: Store.get("country") || "",
+                 stars: r.stars, answers: r.answers };
+    Store.set("lastReview", body);
+    if (!CONFIG.FEEDBACK_URL) return;
+    try {
+      var data = JSON.stringify(body);
+      if (navigator.sendBeacon) navigator.sendBeacon(CONFIG.FEEDBACK_URL, data);
+      else { var x = new XMLHttpRequest(); x.open("POST", CONFIG.FEEDBACK_URL, true); x.setRequestHeader("Content-Type", "text/plain"); x.send(data); }
+    } catch (e) {}
+  }
+
+  function closeReview() {
+    var from = state.review && state.review.from;
+    state.review = null;
+    if (from === "settings") { openSettings(); Nav.first("#set-review"); }
+    else openHome();
+  }
+
   /* ---------- video guide ---------- */
   function playGuide(from) {
     state.guide = { from: from };
@@ -462,6 +591,11 @@
     $("set-country").textContent = countryName(Store.get("country")) +
       (r.strong && r.country === Store.get("country") ? " · checked with your " + r.source : "");
     $("set-playlist-item").classList.toggle("hidden", !CONFIG.OWN_PLAYLIST_ENABLED);
+    var L = Updates.local(), Rm = Updates.remote();
+    $("set-version").textContent = "Version " + L.version + (L.name ? " · " + L.name : "");
+    $("set-update").textContent = Updates.mustUpdate() ? "Please update StreamTV from your TV's app store"
+      : Updates.updateAvailable() ? "Version " + Rm.version + " is available. Your TV installs it from its app store."
+      : "Up to date";
     $("set-url").value = Store.get("playlistUrl") || "";
     Nav.first("#set-change-country");
   }
@@ -490,6 +624,10 @@
     $("set-back").onclick = openHome;
     $("set-privacy").onclick = function () { show("privacy"); Nav.first("#privacy-back"); };
     $("set-guide").onclick = function () { playGuide("settings"); };
+    $("set-whatsnew").onclick = function () { showWhatsNew("settings"); };
+    $("set-review").onclick = function () { startReview("settings"); };
+    $("rv-later").onclick = closeReview;
+    $("wn-ok").onclick = closeWhatsNew;
     $("privacy-back").onclick = function () { openSettings(); Nav.first("#set-privacy"); };
     $("blocked-exit").onclick = function () {
       if (state.region && state.region.strong) exitApp(); else renderOnboarding();
@@ -567,6 +705,8 @@
       case Keys.BACK: case Keys.BACKSPACE: case Keys.ESC:
         if (state.screen === "settings") openHome();
         else if (state.screen === "privacy") { openSettings(); Nav.first("#set-privacy"); }
+        else if (state.screen === "whatsnew") closeWhatsNew();
+        else if (state.screen === "review") closeReview();
         else if (state.screen === "blocked") $("blocked-exit").click();
         else if (state.screen === "onboard" && state.changingCountry) { state.changingCountry = false; openSettings(); }
         else if (state.screen === "onboard" && !$("ob-step-playlist").classList.contains("hidden")) renderOnboarding();
@@ -580,7 +720,7 @@
   }
 
   /* ---------- boot ---------- */
-  window.StreamTV = { handleKey: handleKey, platform: Platform.name };
+  window.StreamTV = { handleKey: handleKey, platform: Platform.name, version: function () { return Updates.local().version; } };
 
   function init() {
     Platform.registerKeys();
@@ -590,7 +730,14 @@
     bindButtons();
     document.addEventListener("keydown", onKey);
     loader(true, "Checking your country…");
-    Region.detect(function (r) {
+    var pending = 2, region = null;
+    Store.set("launches", (Store.get("launches") || 0) + 1);
+    Updates.load(function () { if (--pending === 0) start(region); });
+    Region.detect(function (r) { region = r; if (--pending === 0) start(region); });
+  }
+
+  function start(r) {
+    {
       loader(false);
       state.region = r;
       var saved = Store.get("country");
@@ -606,8 +753,8 @@
         saved = null;
       }
       if (!Store.get("country")) renderOnboarding();
-      else loadChannels().then(openHome);
-    });
+      else loadChannels().then(function () { openHome(); afterStart(); });
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

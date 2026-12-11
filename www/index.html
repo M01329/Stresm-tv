@@ -47,6 +47,30 @@
     </div>
   </section>
 
+  <!-- ========== WHAT'S NEW ========== -->
+  <section id="screen-whatsnew" class="screen hidden">
+    <div class="settings-wrap whatsnew">
+      <div class="logo small">Stream<span>TV</span></div>
+      <h1 id="wn-title">What's new</h1>
+      <div id="wn-date" class="muted wn-date"></div>
+      <ul id="wn-notes" class="wn-notes"></ul>
+      <div id="wn-update" class="wn-update hidden"></div>
+      <div class="btn-row"><button id="wn-ok" class="focusable btn primary">OK</button></div>
+    </div>
+  </section>
+
+  <!-- ========== REVIEW ========== -->
+  <section id="screen-review" class="screen hidden">
+    <div class="review-wrap">
+      <div class="logo small">Stream<span>TV</span></div>
+      <div id="rv-step" class="muted rv-step"></div>
+      <h1 id="rv-q"></h1>
+      <div id="rv-options" class="rv-options"></div>
+      <div class="btn-row"><button id="rv-later" class="focusable btn">Not now</button></div>
+      <p class="muted rv-note">Anonymous: only your answers, the app version, your TV type and country are sent.</p>
+    </div>
+  </section>
+
   <!-- ========== PRIVACY ========== -->
   <section id="screen-privacy" class="screen hidden">
     <div class="settings-wrap privacy">
@@ -55,6 +79,7 @@
       <p><strong>What we don't do:</strong> no accounts, no tracking, no advertising IDs, and we don't sell data.</p>
       <p><strong>When a channel doesn't work:</strong> the app sends an anonymous note with the channel name, your country and the type of TV, so we can fix or hide it. Nothing that identifies you or your TV is sent.</p>
       <p><strong>Country check:</strong> to make sure every channel is legal where you are, the app checks which country your TV is in, using your TV's region setting or our server's location check. This is used only to choose your channel list.</p>
+      <p><strong>Reviews:</strong> if you rate the app, your stars and answers are sent with the app version, your TV type and country. Nothing that identifies you.</p>
       <p><strong>Channels:</strong> we only show channels approved for your country. A playlist you add yourself must come from a provider you subscribe to legally.</p>
       <div class="btn-row"><button id="privacy-back" class="focusable btn">Back</button></div>
     </div>
@@ -102,6 +127,14 @@
         <button id="set-guide" class="focusable btn">Play</button>
       </div>
       <div class="settings-item">
+        <div><strong id="set-version">Version</strong><div id="set-update" class="muted">Up to date</div></div>
+        <button id="set-whatsnew" class="focusable btn">What's new</button>
+      </div>
+      <div class="settings-item">
+        <div><strong>Rate StreamTV</strong><div class="muted">Stars and three quick questions that help us improve the app</div></div>
+        <button id="set-review" class="focusable btn">Rate</button>
+      </div>
+      <div class="settings-item">
         <div><strong>Privacy &amp; legal</strong><div class="muted">What the app stores and how channels are checked</div></div>
         <button id="set-privacy" class="focusable btn">Open</button>
       </div>
@@ -139,6 +172,7 @@
   <script src="js/region.js"></script>
   <script src="js/m3u.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/updates.js"></script>
   <script src="js/nav.js"></script>
   <script src="js/player.js"></script>
   <script src="js/app.js"></script>

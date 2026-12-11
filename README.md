@@ -20,6 +20,19 @@ One-time setup:
 
 To add or change channels, edit `www/channels/<country>.m3u` on GitHub. The bot checks the channels, publishes them, and every TV app picks them up the next time it starts.
 
+## Automatic maintenance (every month)
+| When | What happens | Where |
+|---|---|---|
+| Every change | All tests run (TV app on Samsung/LG/Android simulations, legal rules, video guide, website, bot, server) | Actions › Tests |
+| Every 3 hours | Channels checked, broken ones hidden, backups used | Actions › Check channels |
+| 25th | Health check: tests + channel health + viewer reports + in-app reviews → GitHub issue "Maintenance report" | Actions › Monthly maintenance check |
+| 26th | Claude reads the report, fixes glitches, adds tests, writes `NEXT_RELEASE.md`, pushes **only if every test passes** (rules in `CLAUDE.md`) | Scheduled task in Claude |
+| 1st | Tests again → new version (1.1.0 → 1.2.0) everywhere → GitHub release with packages → website "What's new" → app shows "What's new" and "new version available" | Actions › Monthly release |
+
+**In the app:** Settings shows the version and **What's new**, opens What's new by itself after an update, and tells viewers when a newer version is out.
+**Monthly patches without a store update:** `website/updates/patch.json` can show a message, hide a channel or change safe settings (playback timeout, guide address). Code changes still go through the TV stores, which review every app update. That part is not automatic: upload the packages from each GitHub release to Samsung Seller Office, LG Seller Lounge, Google Play and the Amazon Appstore.
+**Reviews:** viewers can rate StreamTV (Settings › Rate, and once per version after regular use): stars plus three questions (finding channels, channels failing, what to improve first). Anonymous; summarised in the monthly report. Set `FEEDBACK_URL` to `https://<worker>/feedback` and add the GitHub secret `STREAMTV_FEEDBACK_SUMMARY_URL` = `https://<worker>/feedback-summary`.
+
 ## Video guide
 A 2½-minute guide showing StreamTV on a TV, step by step with the remote: `website/guide/StreamTV-guide.mp4`.
 - **On the website:** the "Video guide" section, with a list of the 14 steps that jumps to each one.

@@ -1,0 +1,26 @@
+[
+ {
+  "version": "1.1.0",
+  "date": "2026-12-11",
+  "name": "December 2026",
+  "notes": [
+   "New: a video guide in the menu that shows how everything works",
+   "New: rate StreamTV and answer three quick questions so we can improve it",
+   "New: see what's new after every update, and get told when a newer version is out",
+   "Fixed: every Settings button can now be reached with the remote",
+   "Improved: channels are checked every 3 hours, and broken ones switch to a backup link"
+  ]
+ },
+ {
+  "version": "1.0.0",
+  "date": "2026-12-11",
+  "name": "First version",
+  "notes": [
+   "Live TV from your own country on Samsung, LG, Android TV and Fire TV",
+   "Only channels that are legal in your country, checked by where your TV really is",
+   "Channel guide with categories, favourites, recently watched and number keys",
+   "Backup links and anonymous reports when a channel doesn't work",
+   "Privacy: no account and no tracking"
+  ]
+ }
+]

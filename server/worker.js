@@ -5,6 +5,9 @@
                                         (set CONFIG.REPORT_URL to https://<your-worker>/report)
    GET  /reports  -> {"nl":{"<channel>":3}}  last 48 hours, for the checker bot
                                         (needs header Authorization: Bearer <REPORTS_KEY>)
+   POST /feedback <- {"version","platform","country","stars","answers":{find,failures,improve}}
+                                        in-app review (set CONFIG.FEEDBACK_URL to https://<your-worker>/feedback)
+   GET  /feedback-summary -> {"1.1.0":{"count","stars","answers":{…},"platforms":{…}}}  (needs the key)
    Setup: create a KV namespace, bind it as REPORTS, and add a secret REPORTS_KEY.
    No IP addresses or other personal data are stored. */
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
@@ -32,6 +35,46 @@ export default {
       const n = parseInt(await env.REPORTS.get(key) || "0", 10);
       await env.REPORTS.put(key, String(n + 1), { expirationTtl: 3 * 86400 });
       return json({ ok: true, reason });
+    }
+
+    // In-app review: stars + three multiple-choice answers (no free text, nothing personal)
+    if (url.pathname === "/feedback" && request.method === "POST") {
+      let f;
+      try { f = JSON.parse(await request.text()); } catch { return json({ ok: false }, 400); }
+      const ALLOWED = { find: ["easy", "ok", "hard"], failures: ["never", "sometimes", "often"], improve: ["channels", "quality", "speed", "remote", "other"] };
+      const version = clean(f.version, 12), stars = Number(f.stars);
+      if (!/^\d+\.\d+\.\d+$/.test(version) || !(stars >= 1 && stars <= 5 && Number.isInteger(stars))) return json({ ok: false }, 400);
+      const bump = async (key, by = 1) => { const n = parseInt(await env.REPORTS.get(key) || "0", 10); await env.REPORTS.put(key, String(n + by), { expirationTtl: 400 * 86400 }); };
+      await bump(`fs:${version}:count`);
+      await bump(`fs:${version}:stars`, stars);
+      for (const q in ALLOWED) {
+        const a = f.answers && f.answers[q];
+        if (ALLOWED[q].includes(a)) await bump(`fs:${version}:a:${q}:${a}`);
+      }
+      const platform = ["tizen", "webos", "android", "browser"].includes(f.platform) ? f.platform : "other";
+      await bump(`fs:${version}:p:${platform}`);
+      return json({ ok: true });
+    }
+
+    // Review summary per app version, for the monthly maintenance (needs the key)
+    if (url.pathname === "/feedback-summary") {
+      if (!env.REPORTS_KEY || request.headers.get("Authorization") !== `Bearer ${env.REPORTS_KEY}`) return json({ error: "unauthorized" }, 401);
+      const out = {};
+      let cursor;
+      do {
+        const page = await env.REPORTS.list({ prefix: "fs:", cursor });
+        for (const k of page.keys) {
+          const parts = k.name.split(":"), v = parts[1], n = parseInt(await env.REPORTS.get(k.name) || "0", 10);
+          const o = out[v] = out[v] || { count: 0, stars: 0, answers: {}, platforms: {} };
+          if (parts[2] === "count") o.count = n;
+          else if (parts[2] === "stars") o.starsTotal = n;
+          else if (parts[2] === "a") ((o.answers[parts[3]] = o.answers[parts[3]] || {})[parts[4]] = n);
+          else if (parts[2] === "p") o.platforms[parts[3]] = n;
+        }
+        cursor = page.list_complete ? null : page.cursor;
+      } while (cursor);
+      for (const v in out) { out[v].stars = out[v].count ? Math.round(10 * out[v].starsTotal / out[v].count) / 10 : 0; delete out[v].starsTotal; }
+      return json(out);
     }
 
     if (url.pathname === "/reports") {

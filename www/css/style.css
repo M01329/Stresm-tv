@@ -191,3 +191,25 @@ body.playing #av-player.active, body.playing #html-player.active { display: bloc
 .gb-track { flex: 1; height: 10px; border-radius: 5px; background: rgba(255,255,255,.3); overflow: hidden; }
 .gb-track i { display: block; height: 100%; width: 0; background: #ff4d5e; }
 .cat-item.guide-item .label::before { content: ""; }
+
+/* ---------- what's new ---------- */
+.whatsnew h1 { margin: 26px 0 6px; }
+.wn-date { font-size: 26px; margin-bottom: 30px; }
+.wn-notes { list-style: none; display: grid; gap: 16px; margin-bottom: 30px; max-width: 1400px; }
+.wn-notes li { font-size: 30px; line-height: 1.35; padding-left: 46px; position: relative; }
+.wn-notes li::before { content: "✓"; position: absolute; left: 0; top: 0; color: #ff4d5e; font-weight: 800; }
+.wn-update { font-size: 26px; color: #ffd27a; margin-bottom: 26px; }
+
+/* ---------- review ---------- */
+.review-wrap { padding: 120px 180px; max-width: 1700px; }
+.rv-step { font-size: 26px; margin: 40px 0 10px; }
+.review-wrap h1 { font-size: 60px; line-height: 1.12; margin-bottom: 44px; max-width: 1400px; }
+.rv-options { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 40px; }
+.rv-options .btn { font-size: 34px; padding: 26px 46px; }
+.rv-options .star { font-size: 70px; line-height: 1; padding: 18px 26px; background: #1d2433; color: #5c6680; }
+.rv-options .star.lit { color: #ffcc4d; }
+.rv-note { font-size: 22px; margin-top: 30px; }
+
+/* Settings scrolls with the remote focus when it's taller than the screen */
+#screen-settings { overflow-y: auto; }
+#screen-settings::-webkit-scrollbar { display: none; }

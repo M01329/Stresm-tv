@@ -1,0 +1,83 @@
+# Monthly release (1st): runs every test; if all pass, raises the version,
+# writes "What's new" (NEXT_RELEASE.md + changes since the last release),
+# builds the packages for every TV, publishes a GitHub release, updates the
+# website (What's new + the version the app checks) and closes the
+# maintenance issue. If a test fails, nothing is released.
+name: Monthly release
+
+on:
+  schedule:
+    - cron: "37 5 1 * *"
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "minor = monthly version (1.2.0 → 1.3.0), patch = extra fix (1.2.0 → 1.2.1)"
+        default: minor
+        type: choice
+        options: [minor, patch]
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.make.outputs.released }}
+      version: ${{ steps.make.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Make the release
+        id: make
+        run: |
+          kind="${{ github.event.inputs.kind || 'minor' }}"
+          flag=""; [ "$kind" = "patch" ] && flag="--patch"
+          python3 tools/release.py $flag | tee release.log
+          v=$(tail -1 release.log)
+          if [ "$v" = "NO_RELEASE" ]; then echo "released=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "released=true" >> "$GITHUB_OUTPUT"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Save the new version
+        if: steps.make.outputs.released == 'true'
+        run: |
+          v="${{ steps.make.outputs.version }}"
+          git config user.name "StreamTV bot"
+          git config user.email "streamtv-bot@users.noreply.github.com"
+          git add -A www website/updates platforms NEXT_RELEASE.md 2>/dev/null || git add -A www website/updates platforms
+          git commit -m "Release $v"
+          git tag "v$v"
+          for i in 1 2 3; do git pull --rebase --no-edit origin main && git push origin main "v$v" && break; sleep 5; done
+      - name: Publish the GitHub release
+        if: steps.make.outputs.released == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.make.outputs.version }}"
+          gh release create "v$v" dist/release/*.zip --title "StreamTV $v" --notes-file dist/release/notes.md
+          for n in $(gh issue list --label maintenance --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Fixes from this report are in StreamTV $v."
+          done
+      - name: Summary
+        run: |
+          if [ "${{ steps.make.outputs.released }}" = "true" ]; then cat dist/release/notes.md >> "$GITHUB_STEP_SUMMARY"; else echo "Nothing changed this month – no new version." >> "$GITHUB_STEP_SUMMARY"; fi
+
+  website:
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    uses: ./.github/workflows/deploy-website.yml

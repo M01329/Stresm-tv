@@ -287,6 +287,27 @@ th{color:var(--mute);font-weight:500}
 </section>
 
 <style>
+.wn .wrap{max-width:1240px}
+.wn .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,34px);margin-top:26px;box-shadow:0 10px 30px rgba(23,25,30,.06);max-width:860px}
+.wn .ver{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.wn .ver b{font-size:28px;font-weight:800}
+.wn .ver span{color:var(--mute)}
+.wn ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.wn li{padding-left:28px;position:relative}
+.wn li::before{content:"✓";position:absolute;left:0;color:var(--red-ink);font-weight:800}
+.wn details{margin-top:18px;max-width:860px}
+.wn details .card{margin-top:12px;box-shadow:none}
+.wn summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--red-ink)}
+</style>
+<section class="wn band" id="whatsnew">
+  <div class="wrap">
+    <h2>What's new</h2>
+    <p class="lead">StreamTV gets <mark class="hl">a new version every month</mark>, with fixes found by our automatic checks and by your reviews in the app.</p>
+    <div id="wnList"><p class="note">Loading…</p></div>
+  </div>
+</section>
+
+<style>
 .help{background:rgba(243,244,246,.94);border-block:1px solid var(--line)}
 .help details{background:#fff;border:1px solid var(--line)}
 .faq{display:grid;gap:12px;margin-top:30px;max-width:860px}
@@ -340,7 +361,7 @@ footer p{margin:0;max-width:70ch}
 @media(max-width:700px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <footer class="band"><div class="wrap">
-  <div><a class="logo" href="#top">Stream<span>TV</span></a></div>
+  <div><a class="logo" href="#top">Stream<span>TV</span></a><p id="footVer" style="margin-top:8px"></p></div>
   <p>StreamTV only shows <mark class="hl">channels that are legal in your country</mark> and is only available in countries where we've confirmed it's legal. Playlists you add yourself must come from a provider you subscribe to legally. Samsung, LG, Android TV, Google TV and Fire TV are trademarks of their owners; StreamTV is not made by them.</p>
 </div></footer>
 
@@ -553,6 +574,13 @@ $("q").addEventListener("change",()=>{const c=ALLC.find(x=>x[1]===$("q").value);
 const gv=$("gvid"),chapBtns=[...document.querySelectorAll("#chap button")];
 $("chap").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;gv.currentTime=+b.dataset.t;const p=gv.play();if(p&&p.catch)p.catch(()=>{})});
 gv.addEventListener("timeupdate",()=>{let cur=null;for(const b of chapBtns)if(gv.currentTime>=+b.dataset.t)cur=b;for(const b of chapBtns)b.setAttribute("aria-current",b===cur)});
+/* what's new: from updates/changelog.json, written by the monthly release */
+fetch("updates/changelog.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(list=>{
+  if(!list.length){$("wnList").innerHTML="";return}
+  const card=v=>`<div class="card"><div class="ver"><b>Version ${esc(v.version)}</b><span>${esc(v.name||v.date||"")}</span></div><ul>${(v.notes||[]).map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`;
+  $("wnList").innerHTML=card(list[0])+(list.length>1?`<details><summary>Earlier versions (${list.length-1})</summary>${list.slice(1).map(card).join("")}</details>`:"");
+  $("footVer").textContent=`App version ${list[0].version} · ${list[0].name||list[0].date||""}`;
+}).catch(()=>{$("wnList").innerHTML=""});
 loadIndex().then(()=>choose(guess()));
 }
 </script>

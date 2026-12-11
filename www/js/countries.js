@@ -54,6 +54,17 @@ var CONFIG = {
      No personal data. The checker bot reads these (see server/worker.js). */
   REPORT_URL: "",         // e.g. "https://your-domain.com/streamtv/report"
 
+  /* UPDATES_URL: where the app checks for the newest version and monthly patches
+     (version.json and patch.json, published on your website by the monthly release). */
+  UPDATES_URL: "https://m01329.github.io/Stresm-tv/updates/",
+
+  /* FEEDBACK_URL: where in-app reviews are sent (server/worker.js › /feedback).
+     Empty = the review screen still works but answers are only kept on the TV. */
+  FEEDBACK_URL: "",
+
+  // Seconds to wait for a channel before showing a message (can be patched monthly)
+  PLAY_TIMEOUT_SECONDS: 20,
+
   // The video guide (menu › Video guide, and Settings), streamed from your website
   GUIDE_URL: "https://m01329.github.io/Stresm-tv/guide/StreamTV-guide.mp4",
 

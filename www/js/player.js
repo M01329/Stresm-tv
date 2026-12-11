@@ -16,7 +16,7 @@ var Player = (function () {
   function startTimeout() {
     var my = attempt;
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(function () { fail(my, "This channel is not responding right now."); }, 20000);
+    timeoutId = setTimeout(function () { fail(my, "This channel is not responding right now."); }, (CONFIG.PLAY_TIMEOUT_SECONDS || 20) * 1000);
   }
 
   // Plays a channel. If its link fails, the approved backup links are tried in turn.

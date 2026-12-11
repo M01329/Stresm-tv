@@ -1,0 +1,4 @@
+#EXTM3U
+#STREAMTV-EXAMPLE  (test data)
+#EXTINF:-1 group-title="News",News 24
+demo/ch1.webm
