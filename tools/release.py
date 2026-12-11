@@ -4,7 +4,7 @@
     python3 tools/release.py              # next minor version (1.1.0 -> 1.2.0), the monthly release
     python3 tools/release.py --patch      # next patch version (1.2.0 -> 1.2.1), an extra fix
     python3 tools/release.py --dry-run    # show what would happen
-    python3 tools/release.py --package-only   # packages for the current version, no new version
+    python3 tools/release.py --package-only   # packages for the current version, no new version (used by Publish version)
 
 What it does
 1. Works out the release notes:

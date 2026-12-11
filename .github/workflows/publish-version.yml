@@ -1,0 +1,36 @@
+# Publishes a GitHub release (tag + packages + notes) for the app version in
+# www/version.json, if that version has no release yet. Runs when the version
+# file changes (for example a manual fix release) and on version tags.
+# The monthly release publishes its own release; this one then does nothing.
+name: Publish version
+
+on:
+  push:
+    branches: [main]
+    paths: ["www/version.json", ".github/workflows/publish-version.yml"]
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build packages for this version
+        id: v
+        run: |
+          python3 tools/release.py --package-only | tee out.log
+          echo "version=$(tail -1 out.log)" >> "$GITHUB_OUTPUT"
+      - name: Publish if new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.v.outputs.version }}"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v is already released"; exit 0; fi
+          gh release create "v$v" dist/release/*.zip --target "$GITHUB_SHA" --title "StreamTV $v" --notes-file dist/release/notes.md
