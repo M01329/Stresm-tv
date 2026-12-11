@@ -9,7 +9,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 
 def get(url, limit=400000, rng=False):
-    req = urllib.request.Request(url, headers={"User-Agent": "StreamTV-site-check", "Cache-Control": "no-cache"})
+    req = urllib.request.Request(url, headers={"User-Agent": "HeimvuTV-site-check", "Cache-Control": "no-cache"})
     if rng:
         req.add_header("Range", "bytes=0-1023")
     with urllib.request.urlopen(req, timeout=25) as r:
@@ -34,7 +34,7 @@ def main():
     def home():
         s, b = get(base)
         t = b.decode("utf-8", "ignore")
-        return True if "StreamTV" in t and 'id="channels"' in t else "page loads but looks wrong"
+        return True if "HeimvuTV" in t and 'id="channels"' in t else "page loads but looks wrong"
     check("Home page", home)
 
     def version():
@@ -52,8 +52,8 @@ def main():
               lambda code=code: get(base + f"channels/{code}.m3u")[1].lstrip().startswith(b"#EXTM3U") or "not a playlist")
     if os.path.exists(os.path.join(ROOT, "website", "directory", "index.json")):
         check("Channel directory", lambda: (len(json.loads(get(base + "directory/index.json", 2000000)[1])) > 0) or "empty")
-    if os.path.exists(os.path.join(ROOT, "website", "guide", "StreamTV-guide.mp4")):
-        check("Video guide", lambda: get(base + "guide/StreamTV-guide.mp4", 2048, rng=True)[0] in (200, 206) or "missing")
+    if os.path.exists(os.path.join(ROOT, "website", "guide", "HeimvuTV-guide.mp4")):
+        check("Video guide", lambda: get(base + "guide/HeimvuTV-guide.mp4", 2048, rng=True)[0] in (200, 206) or "missing")
 
     for n in ok:
         print("OK     ", n)

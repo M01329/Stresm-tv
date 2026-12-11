@@ -24,7 +24,7 @@ async def run(b, R, base, server, api_channels, api_logos):
             check("country list includes countries from the directory", await ev("[...document.querySelectorAll('#countryList option')].some(o=>o.value==='Faroe Islands')"))
             check("NL directory shows the first 48 channels", await ev("document.querySelectorAll('#dir .ch').length") == 48)
             check("total count shown", "131 channels" in await ev("document.querySelector('#dir .rhead').textContent"))
-            check("approved channel marked In StreamTV", await ev("[...document.querySelectorAll('#dir .ch')].some(c=>c.textContent.includes('News 24')&&c.textContent.includes('In StreamTV'))"))
+            check("approved channel marked In HeimvuTV", await ev("[...document.querySelectorAll('#dir .ch')].some(c=>c.textContent.includes('News 24')&&c.textContent.includes('In HeimvuTV'))"))
             await pg.click("#dirMore"); await pg.wait_for_timeout(200)
             check("Show more loads the rest", await ev("document.querySelectorAll('#dir .ch').length") == 131)
             await pg.fill("#dirSearch", "sample 01"); await pg.wait_for_timeout(500)

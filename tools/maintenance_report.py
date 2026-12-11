@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collects everything needed to maintain StreamTV into one report
+"""Collects everything needed to maintain HeimvuTV into one report
 (maintenance/report.md), used for the monthly GitHub issue and by the
 monthly patching:
 
@@ -32,7 +32,7 @@ def fetch(url_env):
 def main():
     now = datetime.datetime.now(datetime.timezone.utc)
     version = json.load(open(os.path.join(ROOT, "www", "version.json")))["version"]
-    md = [f"# StreamTV maintenance report – {now:%B %Y}", "", f"App version: **{version}** · made {now:%Y-%m-%d %H:%M} UTC", ""]
+    md = [f"# HeimvuTV maintenance report – {now:%B %Y}", "", f"App version: **{version}** · made {now:%Y-%m-%d %H:%M} UTC", ""]
 
     # tests
     md += ["## 1. Automatic tests", ""]

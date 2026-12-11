@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Automatic daily patch (no person or AI needed).
 
-Builds website/updates/patch.json, which every StreamTV app reads at start-up,
+Builds website/updates/patch.json, which every HeimvuTV app reads at start-up,
 from the checker bot's results and viewers' problem reports:
 
 - Hides a channel that many viewers report as broken (STREAMTV_HIDE_REPORTS,

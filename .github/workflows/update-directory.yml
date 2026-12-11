@@ -23,7 +23,7 @@ jobs:
           python-version: "3.12"
       - run: python3 tools/update_directory.py
       - run: |
-          git config user.name "StreamTV bot"
+          git config user.name "HeimvuTV bot"
           git config user.email "streamtv-bot@users.noreply.github.com"
           git add website/directory
           if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update channel directory" && for i in 1 2 3; do git pull --rebase --no-edit origin main && git push && break; sleep 5; done; fi

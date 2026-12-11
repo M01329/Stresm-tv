@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
-        id="http://streamtv.local/StreamTV" version="1.1.0" viewmodes="maximized">
-    <tizen:application id="StrmTV0001.StreamTV" package="StrmTV0001" required_version="3.0"/>
+        id="http://heimvutv.com/HeimvuTV" version="1.1.0" viewmodes="maximized">
+    <tizen:application id="HeimvuTV01.HeimvuTV" package="HeimvuTV01" required_version="3.0"/>
     <content src="index.html"/>
     <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
     <icon src="icon.png"/>
-    <name>StreamTV</name>
+    <name>HeimvuTV</name>
     <description>Live TV player for Samsung Smart TVs (2021+)</description>
 
     <tizen:profile name="tv-samsung"/>

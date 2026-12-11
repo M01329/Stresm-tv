@@ -39,7 +39,7 @@ var CONFIG = {
   REMOTE_LIST_BASE: "https://m01329.github.io/Stresm-tv/channels",   // your GitHub Pages site (change if you use your own domain)
 
   /* LEGAL IN THE VIEWER'S OWN COUNTRY
-     LAUNCH_COUNTRIES: the only countries where StreamTV works. Add a country
+     LAUNCH_COUNTRIES: the only countries where HeimvuTV works. Add a country
      only after you've confirmed the app and its channels are legal there.
      Publish the app in the TV stores for these same countries only. */
   LAUNCH_COUNTRIES: ["nl"],
@@ -73,7 +73,7 @@ var CONFIG = {
   ERROR_URL: "",
 
   // The video guide (menu › Video guide, and Settings), streamed from your website
-  GUIDE_URL: "https://m01329.github.io/Stresm-tv/guide/StreamTV-guide.mp4",
+  GUIDE_URL: "https://m01329.github.io/Stresm-tv/guide/HeimvuTV-guide.mp4",
 
   // Allow viewers to add a playlist from their own legal TV provider
   OWN_PLAYLIST_ENABLED: true,

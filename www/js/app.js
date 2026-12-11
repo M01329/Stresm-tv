@@ -1,4 +1,4 @@
-/* StreamTV – main app controller */
+/* HeimvuTV – main app controller */
 (function () {
   var state = {
     screen: null,
@@ -210,8 +210,8 @@
   function showBlocked(code) {
     startedOk();
     $("blocked-title").textContent = code
-      ? "StreamTV isn't available in " + countryInSentence(code) + " yet"
-      : "StreamTV isn't available in your country yet";
+      ? "HeimvuTV isn't available in " + countryInSentence(code) + " yet"
+      : "HeimvuTV isn't available in your country yet";
     show("blocked");
     Nav.first("#blocked-exit");
   }
@@ -358,14 +358,14 @@
 
   function startedOk() {
     if (Store.get("starting")) Store.set("starting", false);
-    if (state.repaired) { state.repaired = false; toast("StreamTV fixed a problem by itself and started normally.", 4500); }
+    if (state.repaired) { state.repaired = false; toast("HeimvuTV fixed a problem by itself and started normally.", 4500); }
   }
 
   /* ---------- what's new & update notices ---------- */
   function showWhatsNew(from) {
     var L = Updates.local();
     state.whatsNewFrom = from;
-    $("wn-title").textContent = "What's new in StreamTV " + L.version;
+    $("wn-title").textContent = "What's new in HeimvuTV " + L.version;
     $("wn-date").textContent = L.name || L.date || "";
     var ul = $("wn-notes"); ul.innerHTML = "";
     (L.notes || []).forEach(function (n) { ul.appendChild(el("li", "", n)); });
@@ -388,13 +388,13 @@
     var seen = Store.get("lastSeenVersion");
     if (!seen) { Store.set("lastSeenVersion", L.version); }          // new install: nothing to announce
     else if (Updates.cmp(L.version, seen) > 0) { showWhatsNew("home"); return; }
-    if (Updates.mustUpdate()) { toast("Please update StreamTV from your TV's app store to keep watching smoothly.", 6000); return; }
+    if (Updates.mustUpdate()) { toast("Please update HeimvuTV from your TV's app store to keep watching smoothly.", 6000); return; }
     var m = Updates.message();
     if (m) { Store.set("seenMessage", m.id); toast(m.text, 6000); return; }
     var Rm = Updates.remote();
     if (Updates.updateAvailable() && Store.get("toldUpdate") !== Rm.version) {
       Store.set("toldUpdate", Rm.version);
-      toast("StreamTV " + Rm.version + " is available. Your TV installs it from its app store.", 5000);
+      toast("HeimvuTV " + Rm.version + " is available. Your TV installs it from its app store.", 5000);
       return;
     }
     if (typeof maybeAskReview === "function") maybeAskReview();
@@ -428,7 +428,7 @@
     box.innerHTML = "";
     if (r.step === 0) {
       $("rv-step").textContent = "1 of 4";
-      $("rv-q").textContent = "How do you like StreamTV?";
+      $("rv-q").textContent = "How do you like HeimvuTV?";
       for (var i = 1; i <= 5; i++) {
         (function (n) {
           var b = el("button", "focusable btn star", "★");
@@ -458,7 +458,7 @@
     sendReview(r);
     Store.set("reviewedVersion", Updates.local().version);
     $("rv-step").textContent = "";
-    $("rv-q").textContent = "Thank you! Your answers help us improve StreamTV every month.";
+    $("rv-q").textContent = "Thank you! Your answers help us improve HeimvuTV every month.";
     var ok = el("button", "focusable btn primary", "OK");
     ok.onclick = closeReview;
     box.appendChild(ok);
@@ -496,7 +496,7 @@
     show("player");
     $("player-error").classList.add("hidden");
     $("pi-number").textContent = "VIDEO GUIDE";
-    $("pi-name").textContent = "How to use StreamTV";
+    $("pi-name").textContent = "How to use HeimvuTV";
     $("pi-group").textContent = "OK pause · ◀ ▶ 10 seconds · BACK close";
     $("pi-logo").style.visibility = "hidden";
     $("guide-bar").classList.remove("hidden");
@@ -602,7 +602,7 @@
     $("set-playlist-item").classList.toggle("hidden", !CONFIG.OWN_PLAYLIST_ENABLED);
     var L = Updates.local(), Rm = Updates.remote();
     $("set-version").textContent = "Version " + L.version + (L.name ? " · " + L.name : "");
-    $("set-update").textContent = Updates.mustUpdate() ? "Please update StreamTV from your TV's app store"
+    $("set-update").textContent = Updates.mustUpdate() ? "Please update HeimvuTV from your TV's app store"
       : Updates.updateAvailable() ? "Version " + Rm.version + " is available. Your TV installs it from its app store."
       : "Up to date";
     $("set-url").value = Store.get("playlistUrl") || "";
@@ -729,7 +729,7 @@
   }
 
   /* ---------- boot ---------- */
-  window.StreamTV = { handleKey: handleKey, platform: Platform.name, version: function () { return Updates.local().version; } };
+  window.StreamTV = window.HeimvuTV = { handleKey: handleKey, platform: Platform.name, version: function () { return Updates.local().version; } };
 
   function init() {
     Platform.registerKeys();

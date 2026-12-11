@@ -25,6 +25,7 @@ jobs:
         run: |
           owner="${GITHUB_REPOSITORY%%/*}"; repo="${GITHUB_REPOSITORY#*/}"
           url="https://${owner,,}.github.io/${repo}/"
+          if [ -f website/CNAME ]; then url="https://$(tr -d '[:space:]' < website/CNAME)/"; fi
           if python3 tools/site_check.py "$url" | tee check.log; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
           cat check.log >> "$GITHUB_STEP_SUMMARY"
       - name: Close a solved website problem
@@ -52,6 +53,7 @@ jobs:
           sleep 120
           owner="${GITHUB_REPOSITORY%%/*}"; repo="${GITHUB_REPOSITORY#*/}"
           url="https://${owner,,}.github.io/${repo}/"
+          if [ -f website/CNAME ]; then url="https://$(tr -d '[:space:]' < website/CNAME)/"; fi
           if python3 tools/site_check.py "$url" | tee check.log; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
           cat check.log >> "$GITHUB_STEP_SUMMARY"
       - name: Report a problem that republishing didn't fix

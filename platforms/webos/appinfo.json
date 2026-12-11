@@ -1,10 +1,10 @@
 {
-  "id": "com.streamtv.app",
+  "id": "com.heimvutv.app",
   "version": "1.1.0",
-  "vendor": "StreamTV",
+  "vendor": "HeimvuTV",
   "type": "web",
   "main": "index.html",
-  "title": "StreamTV",
+  "title": "HeimvuTV",
   "icon": "icon.png",
   "largeIcon": "icon_large.png",
   "resolution": "1920x1080",

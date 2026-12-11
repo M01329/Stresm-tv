@@ -33,4 +33,4 @@ jobs:
         run: |
           v="${{ steps.v.outputs.version }}"
           if gh release view "v$v" >/dev/null 2>&1; then echo "v$v is already released"; exit 0; fi
-          gh release create "v$v" dist/release/*.zip --target "$GITHUB_SHA" --title "StreamTV $v" --notes-file dist/release/notes.md
+          gh release create "v$v" dist/release/*.zip --target "$GITHUB_SHA" --title "HeimvuTV $v" --notes-file dist/release/notes.md

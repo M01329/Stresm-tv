@@ -8,7 +8,7 @@ released into the public domain) and writes one small file per country:
     website/directory/<code>.json    channels of one country
 
 Only channel *information* is kept (name, logo, categories, network, official website).
-No stream links are copied: what can be watched in StreamTV is decided only by your
+No stream links are copied: what can be watched in HeimvuTV is decided only by your
 approved lists in channels/<code>.m3u.
 
 Run it again whenever you want to refresh the directory (e.g. once a week):

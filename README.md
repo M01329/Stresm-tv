@@ -1,4 +1,4 @@
-# StreamTV – live TV that's legal in the viewer's own country
+# HeimvuTV – live TV that's legal in the viewer's own country
 
 One app for Samsung, LG, Android TV / Google TV and Amazon Fire TV, plus a website for viewers.
 
@@ -20,6 +20,18 @@ One-time setup:
 
 To add or change channels, edit `www/channels/<country>.m3u` on GitHub. The bot checks the channels, publishes them, and every TV app picks them up the next time it starts.
 
+## Your own domain: heimvutv.com
+The app and website are named **HeimvuTV**. Until heimvutv.com is set up they keep using `https://m01329.github.io/Stresm-tv/`.
+1. Buy **heimvutv.com** at any domain registrar.
+2. GitHub › your profile › Settings › Pages › **Add a verified domain** → heimvutv.com, and add the TXT record GitHub shows at your registrar (protects against domain takeover).
+3. Repository **Stresm-tv › Settings › Pages › Custom domain** → `heimvutv.com` → Save.
+4. At your registrar, add DNS records (right after step 3):
+   - `A` records for `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - `CNAME` record for `www` → `m01329.github.io`
+5. When GitHub shows the domain as working (can take up to 24 hours), tick **Enforce HTTPS**.
+
+That's all: the daily workflow **Switch to own domain** notices when heimvutv.com shows the website and moves the app's channel lists, updates and video guide to it by itself (`tools/set_domain.py`). Apps already on TVs keep working, because the GitHub address forwards to the new domain.
+
 ## Automatic maintenance – runs by itself, no person or AI needed
 | When | What happens | Where |
 |---|---|---|
@@ -38,17 +50,17 @@ To add or change channels, edit `www/channels/<country>.m3u` on GitHub. The bot 
 
 **In the app:** Settings shows the version and **What's new**, opens What's new by itself after an update, and tells viewers when a newer version is out.
 **Monthly patches without a store update:** `website/updates/patch.json` can show a message, hide a channel or change safe settings (playback timeout, guide address). Code changes still go through the TV stores, which review every app update. That part is not automatic: upload the packages from each GitHub release to Samsung Seller Office, LG Seller Lounge, Google Play and the Amazon Appstore.
-**Reviews:** viewers can rate StreamTV (Settings › Rate, and once per version after regular use): stars plus three questions (finding channels, channels failing, what to improve first). Anonymous; summarised in the monthly report. Set `FEEDBACK_URL` to `https://<worker>/feedback` and `ERROR_URL` to `https://<worker>/error`, and add the GitHub secrets `STREAMTV_FEEDBACK_SUMMARY_URL` = `https://<worker>/feedback-summary`, `STREAMTV_ERRORS_URL` = `https://<worker>/errors`, `STREAMTV_REPORTS_URL` = `https://<worker>/reports` and `STREAMTV_REPORTS_KEY`.
+**Reviews:** viewers can rate HeimvuTV (Settings › Rate, and once per version after regular use): stars plus three questions (finding channels, channels failing, what to improve first). Anonymous; summarised in the monthly report. Set `FEEDBACK_URL` to `https://<worker>/feedback` and `ERROR_URL` to `https://<worker>/error`, and add the GitHub secrets `STREAMTV_FEEDBACK_SUMMARY_URL` = `https://<worker>/feedback-summary`, `STREAMTV_ERRORS_URL` = `https://<worker>/errors`, `STREAMTV_REPORTS_URL` = `https://<worker>/reports` and `STREAMTV_REPORTS_KEY`.
 
 ## Video guide
-A 2½-minute guide showing StreamTV on a TV, step by step with the remote: `website/guide/StreamTV-guide.mp4`.
+A 2½-minute guide showing HeimvuTV on a TV, step by step with the remote: `website/guide/HeimvuTV-guide.mp4`.
 - **On the website:** the "Video guide" section, with a list of the 14 steps that jumps to each one.
 - **In the app:** **▶ Video guide** in the menu, and **Settings › Video guide › Play**. OK pauses, ◀ ▶ skip 10 seconds, Back closes it. New viewers get a tip about it after the first setup. The app streams it from `GUIDE_URL` in `www/js/countries.js`, which is your website.
 
 ## How the app stays legal in each country
 | Rule | Where to set it |
 |---|---|
-| **The app only works in your launch countries.** Everywhere else it shows "StreamTV isn't available in your country yet" and plays nothing. | `LAUNCH_COUNTRIES` in `www/js/countries.js` (default: `["nl"]`) |
+| **The app only works in your launch countries.** Everywhere else it shows "HeimvuTV isn't available in your country yet" and plays nothing. | `LAUNCH_COUNTRIES` in `www/js/countries.js` (default: `["nl"]`) |
 | **The TV's real country decides.** The app checks where the TV is and locks the channel list to that country, so a viewer in Germany can't open the Dutch list. | Order of checks: your server (`GEO_URL`), then the TV's service country, then the language setting (a weak signal, used only as a suggestion) |
 | **Only approved channels.** Each country has its own list that you control. | `www/channels/<code>.m3u`, or on your server via `REMOTE_LIST_BASE` |
 | **Channel licensed for certain countries only?** Add `streamtv-countries="nl,be"` to its `#EXTINF` line, and the app hides it everywhere else. | channel lists |
@@ -117,7 +129,7 @@ When a channel fails for a viewer (after trying its backups), the app sends an a
 **Setup once:** put this folder in a GitHub repository, connect the `website/` folder to Cloudflare Pages or GitHub Pages (it redeploys automatically when the bot saves new lists), and set `REMOTE_LIST_BASE` in the app to `https://your-domain.com/channels`.
 
 ## Channel directory on the website (every country)
-The website lists every TV channel in every country, from the public [iptv-org database](https://github.com/iptv-org/database). Channels on your approved list are marked **In StreamTV**. The rest are listed for information only, with a link to the broadcaster's official website. No stream links are shown, adult and closed channels are left out, and none of this changes what the app plays.
+The website lists every TV channel in every country, from the public [iptv-org database](https://github.com/iptv-org/database). Channels on your approved list are marked **In HeimvuTV**. The rest are listed for information only, with a link to the broadcaster's official website. No stream links are shown, adult and closed channels are left out, and none of this changes what the app plays.
 
 - **Recommended:** run `python3 tools/update_directory.py` (for example once a week) and upload the `website/directory/` folder next to the site. This makes it fast, and it keeps working if iptv-org's site is down.
 - **Without that step**, the website loads the full database in each visitor's browser instead. That works, but it's a slower first load.

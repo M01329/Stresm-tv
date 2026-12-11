@@ -1,4 +1,4 @@
-# Runs every StreamTV test (TV app on Samsung/LG/Android simulations, legal country
+# Runs every HeimvuTV test (TV app on Samsung/LG/Android simulations, legal country
 # rules, video guide, website, channel bot, server code) on every change.
 name: Tests
 

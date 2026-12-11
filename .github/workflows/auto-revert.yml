@@ -50,7 +50,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha="${{ github.event.workflow_run.head_sha }}"
-          git config user.name "StreamTV bot"
+          git config user.name "HeimvuTV bot"
           git config user.email "streamtv-bot@users.noreply.github.com"
           subject=$(git log -1 --format=%s "$sha")
           if git revert --no-edit "$sha"; then

@@ -109,9 +109,9 @@ def build(work, base_url):
                {"code": "fo", "name": "Faroe Islands", "count": 2}], open(os.path.join(site, "directory", "index.json"), "w"))
     os.makedirs(os.path.join(site, "guide"), exist_ok=True)
     shutil.copy(os.path.join(media, "guide.webm"), os.path.join(site, "guide", "test.webm"))
-    open(os.path.join(site, "guide", "StreamTV-guide.mp4"), "wb").write(b"\0" * 4096)   # stand-in for the site check
+    open(os.path.join(site, "guide", "HeimvuTV-guide.mp4"), "wb").write(b"\0" * 4096)   # stand-in for the site check
     html = open(os.path.join(site, "index.html"), encoding="utf-8").read()
-    html = html.replace('<source src="guide/StreamTV-guide.mp4" type="video/mp4">', '<source src="guide/test.webm" type="video/webm">')
+    html = html.replace('<source src="guide/HeimvuTV-guide.mp4" type="video/mp4">', '<source src="guide/test.webm" type="video/webm">')
     open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(html)
     return work
 

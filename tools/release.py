@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes a new StreamTV release.
+"""Makes a new HeimvuTV release.
 
     python3 tools/release.py              # next minor version (1.1.0 -> 1.2.0), the monthly release
     python3 tools/release.py --patch      # next patch version (1.2.0 -> 1.2.1), an extra fix
@@ -64,11 +64,11 @@ def build_packages(new, name, notes):
                 for fn in files:
                     full = os.path.join(base, fn)
                     z.write(full, os.path.relpath(full, src))
-    zipdir(os.path.join(ROOT, "dist", "samsung-tizen"), os.path.join(rel, f"StreamTV-{new}-samsung-tizen.zip"))
-    zipdir(os.path.join(ROOT, "dist", "lg-webos"), os.path.join(rel, f"StreamTV-{new}-lg-webos.zip"))
-    zipdir(os.path.join(ROOT, "platforms", "android-tv"), os.path.join(rel, f"StreamTV-{new}-android-tv-project.zip"))
+    zipdir(os.path.join(ROOT, "dist", "samsung-tizen"), os.path.join(rel, f"HeimvuTV-{new}-samsung-tizen.zip"))
+    zipdir(os.path.join(ROOT, "dist", "lg-webos"), os.path.join(rel, f"HeimvuTV-{new}-lg-webos.zip"))
+    zipdir(os.path.join(ROOT, "platforms", "android-tv"), os.path.join(rel, f"HeimvuTV-{new}-android-tv-project.zip"))
     with open(os.path.join(rel, "notes.md"), "w", encoding="utf-8") as f:
-        f.write(f"## StreamTV {new} – {name}\n\n" + "\n".join(f"- {n}" for n in notes) +
+        f.write(f"## HeimvuTV {new} – {name}\n\n" + "\n".join(f"- {n}" for n in notes) +
                 "\n\n### Packages\n- **Samsung (Tizen):** open in Tizen Studio, sign, upload to Samsung Seller Office\n"
                 "- **LG (webOS):** `ares-package`, upload to LG Seller Lounge\n"
                 "- **Android TV / Fire TV:** open in Android Studio, build a signed bundle, upload to Google Play / Amazon Appstore\n")

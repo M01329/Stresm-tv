@@ -1,11 +1,11 @@
-# StreamTV – rules for automated maintenance
+# HeimvuTV – rules for automated maintenance
 
-StreamTV is a live-TV app for Samsung (Tizen), LG (webOS) and Android TV / Fire TV, plus a website
+HeimvuTV is a live-TV app for Samsung (Tizen), LG (webOS) and Android TV / Fire TV, plus a website
 (GitHub Pages). It must only ever show channels that are legal in the viewer's own country.
 
 ## Never change (legal and privacy rules)
 - `www/channels/*.m3u` – approved channel lists. Only the owner adds or removes channels.
-- `LAUNCH_COUNTRIES`, `REMOTE_LIST_BASE`, `BLOCKED_GROUPS` in `www/js/countries.js`.
+- `LAUNCH_COUNTRIES`, `REMOTE_LIST_BASE`, `BLOCKED_GROUPS` in `www/js/countries.js`. (Exception: `tools/set_domain.py` moves the addresses to the owner's own domain, heimvutv.com, when the owner's DNS is ready – the owner's decision.)
 - The country check (`www/js/region.js`), the adult-channel block, the per-country channel lock.
 - Anything that would collect personal data, add tracking, accounts or advertising IDs.
 - Never add stream links found on the internet; never weaken or delete a test to make it pass.

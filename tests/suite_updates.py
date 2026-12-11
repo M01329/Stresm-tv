@@ -94,7 +94,7 @@ async def run(b, R, base, server, work):
     await ev("Nav.first('#set-change-country')")
     for _ in range(14):
         seen.append(await ev("document.querySelector('.focused').id")); await key(40)
-    check("▼ reaches Rate StreamTV and What's new in Settings", "set-review" in seen and "set-whatsnew" in seen, seen)
+    check("▼ reaches Rate HeimvuTV and What's new in Settings", "set-review" in seen and "set-whatsnew" in seen, seen)
     await ev("document.getElementById('set-review').click()"); await pg.wait_for_timeout(300)
     check("review starts with stars, 4 selected", await ev(SCREENS) == "review" and await ev("document.querySelector('.focused').dataset.stars") == "4")
     await key(39); await pg.wait_for_timeout(100)

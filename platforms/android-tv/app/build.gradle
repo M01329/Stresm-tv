@@ -1,9 +1,9 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.streamtv.app'
+    namespace 'com.heimvutv.app'
     compileSdk 34
     defaultConfig {
-        applicationId "com.streamtv.app"
+        applicationId "com.heimvutv.app"
         minSdk 24          // Android TV 7.0 and newer, all current Fire TV devices
         targetSdk 34
         versionCode 10100

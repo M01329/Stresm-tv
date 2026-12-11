@@ -1,4 +1,4 @@
-/* StreamTV server (Cloudflare Worker, free plan is enough)
+/* HeimvuTV server (Cloudflare Worker, free plan is enough)
    GET  /geo      -> {"country":"NL"}   the viewer's country, from their internet connection
                                         (set CONFIG.GEO_URL in the app to https://<your-worker>/geo)
    POST /report   <- {"channel","country","platform","reason"}  anonymous "channel didn't play" note

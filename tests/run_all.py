@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs every StreamTV test: TV app (Samsung/LG/Android simulations), legal
+"""Runs every HeimvuTV test: TV app (Samsung/LG/Android simulations), legal
 country rules, video guide, website, channel checker bot and server code.
 
     pip install playwright && python -m playwright install chromium
@@ -58,7 +58,7 @@ def main():
     passed = sum(1 for i in R.items if i[2])
     total = len(R.items)
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    md = [f"# StreamTV test report – {now}", "", f"**{passed} of {total} checks passed** in {time.time() - t0:.0f} s.", ""]
+    md = [f"# HeimvuTV test report – {now}", "", f"**{passed} of {total} checks passed** in {time.time() - t0:.0f} s.", ""]
     if R.failed:
         md += ["## Problems found", "", "| Area | Check | Details |", "|---|---|---|"]
         md += [f"| {s} | {n} | {i.replace('|', '/')} |" for s, n, ok, i in R.failed]

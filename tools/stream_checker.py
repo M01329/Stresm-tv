@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""StreamTV channel checker bot.
+"""HeimvuTV channel checker bot.
 
 Tests every approved channel link the way a TV would, from inside each launch
 country, and publishes the lists that the app and website use.
@@ -40,7 +40,7 @@ OUT = os.environ.get("STREAMTV_OUT", os.path.join(ROOT, "website", "channels"))
 STATUS = os.environ.get("STREAMTV_STATUS", os.path.join(ROOT, "website", "status"))
 TIMEOUT = float(os.environ.get("STREAMTV_TIMEOUT", "12"))
 FAILS_TO_HIDE = int(os.environ.get("STREAMTV_FAILS_TO_HIDE", "2"))
-DEFAULT_UA = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) StreamTV/1.0 TV Safari/537.36"
+DEFAULT_UA = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) HeimvuTV/1.0 TV Safari/537.36"
 GEO_CODES = (403, 451)
 ATTR_RE = re.compile(r'([a-zA-Z0-9_-]+)="([^"]*)"')
 

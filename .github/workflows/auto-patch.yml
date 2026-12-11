@@ -38,7 +38,7 @@ jobs:
           { echo "### Auto patch"; sed '$d' patch.log; } >> "$GITHUB_STEP_SUMMARY"
       - if: steps.p.outputs.changed == 'true'
         run: |
-          git config user.name "StreamTV bot"
+          git config user.name "HeimvuTV bot"
           git config user.email "streamtv-bot@users.noreply.github.com"
           git add website/updates
           git commit -m "Auto patch: $(sed '$d' patch.log | head -1)"

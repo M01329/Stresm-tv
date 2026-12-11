@@ -1,4 +1,4 @@
-package com.streamtv.app;
+package com.heimvutv.app;
 
 import android.app.Activity;
 import android.os.Bundle;
@@ -10,7 +10,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.util.Locale;
 
-/** Android TV, Google TV and Fire TV: runs the shared StreamTV web app full screen. */
+/** Android TV, Google TV and Fire TV: runs the shared HeimvuTV web app full screen. */
 public class MainActivity extends Activity {
     private WebView web;
 
@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
         }
         if (code < 0) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
-            web.evaluateJavascript("window.StreamTV && StreamTV.handleKey(" + code + ")", null);
+            web.evaluateJavascript("window.HeimvuTV && HeimvuTV.handleKey(" + code + ")", null);
         }
         return true;
     }
