@@ -437,7 +437,7 @@ const catName=c=>CAT_NAMES[c]||c.charAt(0).toUpperCase()+c.slice(1);
 function renderDirectory(keepFocus){
   const name=nameOf(current);
   if(!dirData.length){
-    $("dir").innerHTML=`<div class="empty"><h3>No TV channels listed for ${esc(name)}</h3><p>The public directory doesn't list any channels for this country yet.</p></div>`;
+    $("dir").innerHTML=`<div class="empty"><h3>No TV channels listed for ${esc(inName(name))}</h3><p>The public directory doesn't list any channels for this country yet.</p></div>`;
     return;
   }
   const counts={};for(const c of dirData)for(const k of c.categories)counts[k]=(counts[k]||0)+1;
@@ -471,7 +471,7 @@ function renderResult(){
     return;
   }
   if(!chans.length){
-    $("result").innerHTML=`<div class="empty"><h3>Channels for ${esc(name)} are coming soon</h3>
+    $("result").innerHTML=`<div class="empty"><h3>Channels for ${esc(inName(name))} are coming soon</h3>
       <p>StreamTV is available in ${esc(inName(name))}, and we're <mark class="hl">checking channels before adding them</mark>. They'll appear here and in the TV app at the same time.</p>
       <p>Meanwhile, if your TV provider gives you a playlist link (M3U), you can add it in the app under Settings › Own playlist.</p></div>`;
     return;
