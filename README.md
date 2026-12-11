@@ -20,18 +20,25 @@ One-time setup:
 
 To add or change channels, edit `www/channels/<country>.m3u` on GitHub. The bot checks the channels, publishes them, and every TV app picks them up the next time it starts.
 
-## Automatic maintenance (every month)
+## Automatic maintenance – runs by itself, no person or AI needed
 | When | What happens | Where |
 |---|---|---|
-| Every change | All tests run (TV app on Samsung/LG/Android simulations, legal rules, video guide, website, bot, server) | Actions › Tests |
-| Every 3 hours | Channels checked, broken ones hidden, backups used | Actions › Check channels |
-| 25th | Health check: tests + channel health + viewer reports + in-app reviews → GitHub issue "Maintenance report" | Actions › Monthly maintenance check |
-| 26th | Claude reads the report, fixes glitches, adds tests, writes `NEXT_RELEASE.md`, pushes **only if every test passes** (rules in `CLAUDE.md`) | Scheduled task in Claude |
-| 1st | Tests again → new version (1.1.0 → 1.2.0) everywhere → GitHub release with packages → website "What's new" → app shows "What's new" and "new version available" | Actions › Monthly release |
+| Every change | All tests run (TV app on Samsung/LG/Android simulations, legal rules, video guide, self-repair, website, bots, server) | Actions › Tests |
+| Tests fail twice after a change | The change is **undone automatically** and an issue explains why, so the website, bots and releases keep working | Actions › Auto revert |
+| Every 3 hours | Channels checked, broken ones hidden, backups used, fixed ones restored | Actions › Check channels |
+| Every 6 hours | Live website checked; if broken it's **republished automatically**; if still broken an issue "Website problem" opens (and closes itself when fixed) | Actions › Website watchdog |
+| Daily | **Auto patch**: channels many viewers report as broken (and the bot can't confirm) are hidden; restored when they work; notice when most channels in a country are down. Never more than 30% of a country | Actions › Auto patch |
+| Weekly | Directory of every country's channels refreshed | Actions › Update channel directory |
+| Monthly | GitHub Actions used by the bots are updated by Dependabot and **merged automatically when all tests pass** | Dependabot |
+| 25th | Health check → GitHub issue "Maintenance report": tests, channel health, viewer reports, reviews, app errors, automatic fixes | Actions › Monthly maintenance check |
+| 1st | Tests → new version if anything changed → GitHub release with packages → website What's new → apps show What's new | Actions › Monthly release |
+| 26th (optional) | Claude can read the report and make code fixes. Everything above works without it; turn it off in Claude's scheduled tasks if you like | Claude scheduled task |
+
+**Inside the app, on every TV:** a frozen picture is restarted by itself (then backups, then a clear message); if the app fails to start twice in a row it clears its cached data and starts clean, keeping the viewer's country and favourites; app errors are sent as anonymous notes (`ERROR_URL`) and listed in the monthly report.
 
 **In the app:** Settings shows the version and **What's new**, opens What's new by itself after an update, and tells viewers when a newer version is out.
 **Monthly patches without a store update:** `website/updates/patch.json` can show a message, hide a channel or change safe settings (playback timeout, guide address). Code changes still go through the TV stores, which review every app update. That part is not automatic: upload the packages from each GitHub release to Samsung Seller Office, LG Seller Lounge, Google Play and the Amazon Appstore.
-**Reviews:** viewers can rate StreamTV (Settings › Rate, and once per version after regular use): stars plus three questions (finding channels, channels failing, what to improve first). Anonymous; summarised in the monthly report. Set `FEEDBACK_URL` to `https://<worker>/feedback` and add the GitHub secret `STREAMTV_FEEDBACK_SUMMARY_URL` = `https://<worker>/feedback-summary`.
+**Reviews:** viewers can rate StreamTV (Settings › Rate, and once per version after regular use): stars plus three questions (finding channels, channels failing, what to improve first). Anonymous; summarised in the monthly report. Set `FEEDBACK_URL` to `https://<worker>/feedback` and `ERROR_URL` to `https://<worker>/error`, and add the GitHub secrets `STREAMTV_FEEDBACK_SUMMARY_URL` = `https://<worker>/feedback-summary`, `STREAMTV_ERRORS_URL` = `https://<worker>/errors`, `STREAMTV_REPORTS_URL` = `https://<worker>/reports` and `STREAMTV_REPORTS_KEY`.
 
 ## Video guide
 A 2½-minute guide showing StreamTV on a TV, step by step with the remote: `website/guide/StreamTV-guide.mp4`.

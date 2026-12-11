@@ -12,6 +12,7 @@ var Player = (function () {
   function emit(name, arg) { if (handlers[name]) handlers[name](arg); }
 
   var current = null, links = [], linkIdx = 0, attempt = 0;
+  var watchdog = null, wd = null, restartedOnce = false, userPaused = false;
 
   function startTimeout() {
     var my = attempt;
@@ -21,6 +22,7 @@ var Player = (function () {
 
   // Plays a channel. If its link fails, the approved backup links are tried in turn.
   function play(channel) {
+    restartedOnce = false;
     current = channel;
     links = [channel.url].concat(channel.backups || []);
     linkIdx = 0;
@@ -37,6 +39,25 @@ var Player = (function () {
     emit("buffering", true);
     startTimeout();
     if (hasAvPlay) playAv(ch); else playHtml(ch);
+    startWatchdog(attempt);
+  }
+
+  /* Watchdog: a stream that freezes (picture stops, no error) is restarted once;
+     if it freezes again, the next backup link is tried or a message is shown. */
+  function startWatchdog(my) {
+    clearInterval(watchdog);
+    userPaused = false;
+    wd = { pos: -1, moved: false, since: Date.now() };
+    watchdog = setInterval(function () {
+      if (my !== attempt) { clearInterval(watchdog); return; }
+      if (userPaused) { wd.since = Date.now(); return; }
+      var p = position().now;
+      if (p !== wd.pos) { if (wd.pos >= 0) wd.moved = true; wd.pos = p; wd.since = Date.now(); return; }
+      if (!wd.moved || Date.now() - wd.since < (CONFIG.STALL_SECONDS || 15) * 1000) return;
+      clearInterval(watchdog);
+      if (!restartedOnce) { restartedOnce = true; emit("recovering"); startLink(); }
+      else fail(my, "This channel stopped playing.");
+    }, 1000);
   }
 
   // A link failed: try the next backup, or give up and tell the app.
@@ -130,6 +151,7 @@ var Player = (function () {
   }
 
   function stop() {
+    clearInterval(watchdog);
     clearTimeout(timeoutId);
     if (hasAvPlay) {
       try {
@@ -162,6 +184,7 @@ var Player = (function () {
   }
 
   function togglePause() {
+    userPaused = !userPaused;
     if (hasAvPlay) {
       try {
         var st = webapis.avplay.getState();

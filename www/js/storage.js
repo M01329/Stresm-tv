@@ -39,6 +39,15 @@ var Store = (function () {
       save();
     },
     cachedPlaylist: function (url) { return data.cache && data.cache[url] ? data.cache[url].text : null; },
+    // Self-repair: drop cached patches and playlists but keep what the viewer chose
+    repair: function () {
+      var keep = ["country", "playlistUrl", "favorites", "recent", "lastSeenVersion", "reviewedVersion", "launches"];
+      var fresh = { cache: {} };
+      for (var i = 0; i < keep.length; i++) if (data[keep[i]] !== undefined) fresh[keep[i]] = data[keep[i]];
+      fresh.favorites = fresh.favorites || []; fresh.recent = fresh.recent || [];
+      data = fresh;
+      save();
+    },
     reset: function () {
       try { localStorage.removeItem(KEY); } catch (e) {}
       data = load();

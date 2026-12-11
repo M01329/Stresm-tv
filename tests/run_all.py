@@ -11,7 +11,7 @@ import asyncio, json, os, sys, time, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import harness, suite_app, suite_features, suite_updates, suite_website, suite_bot  # noqa: E402
+import harness, suite_app, suite_features, suite_updates, suite_selfrepair, suite_website, suite_bot  # noqa: E402
 
 WORK = os.environ.get("STREAMTV_TEST_WORK", "/tmp/streamtv-tests")
 OUT = os.path.join(HERE, "output")
@@ -30,6 +30,7 @@ async def browser_suites(R, server):
         for name, coro in [("app", lambda: suite_app.run(b, R, server.base)),
                            ("features", lambda: suite_features.run(b, R, server.base, server)),
                            ("updates+review", lambda: suite_updates.run(b, R, server.base, server, WORK)),
+                           ("self-repair", lambda: suite_selfrepair.run(b, R, server.base, server)),
                            ("website", lambda: suite_website.run(b, R, server.base, server, API_CHANNELS, []))]:
             R.suite = name
             try:
@@ -46,6 +47,8 @@ def main():
     server = harness.Server(WORK, 8765)
     try:
         asyncio.run(browser_suites(R, server))
+        R.suite = "website watchdog"
+        suite_bot.site_check(R, server.base + "/site/", WORK)
     finally:
         server.close()
     R.suite = "bot+server"

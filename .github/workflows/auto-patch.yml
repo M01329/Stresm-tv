@@ -1,0 +1,50 @@
+# Automatic daily patch: hides channels many viewers report as broken (when the
+# checker bot can't confirm them either), shows them again when they work, and
+# shows a notice when many channels in a country are down. Every app picks up
+# website/updates/patch.json at its next start. No person or AI needed.
+name: Auto patch
+
+on:
+  schedule:
+    - cron: "13 6 * * *"        # daily
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: auto-patch
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.p.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: p
+        env:
+          STREAMTV_REPORTS_URL: ${{ secrets.STREAMTV_REPORTS_URL }}
+          STREAMTV_REPORTS_KEY: ${{ secrets.STREAMTV_REPORTS_KEY }}
+        run: |
+          python3 tools/auto_patch.py | tee patch.log
+          if [ "$(tail -1 patch.log)" = "CHANGED" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          { echo "### Auto patch"; sed '$d' patch.log; } >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.p.outputs.changed == 'true'
+        run: |
+          git config user.name "StreamTV bot"
+          git config user.email "streamtv-bot@users.noreply.github.com"
+          git add website/updates
+          git commit -m "Auto patch: $(sed '$d' patch.log | head -1)"
+          for i in 1 2 3; do git pull --rebase --no-edit origin main && git push && break; sleep 5; done
+
+  website:
+    needs: patch
+    if: needs.patch.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy-website.yml

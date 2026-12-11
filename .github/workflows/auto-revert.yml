@@ -1,0 +1,69 @@
+# Automatic undo: if the tests fail after a change on main, the tests run once
+# more (to rule out a fluke). If they fail again, the change is reverted so the
+# website, the bots and the monthly release keep working, and an issue explains what happened.
+name: Auto revert
+
+on:
+  workflow_run:
+    workflows: ["Tests"]
+    types: [completed]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  decide:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.d.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+      - id: d
+        run: |
+          sha="${{ github.event.workflow_run.head_sha }}"
+          subject=$(git log -1 --format=%s "$sha")
+          if [ "$(git rev-parse HEAD)" != "$sha" ]; then echo "Newer changes exist; they get their own test run."; exit 0; fi
+          case "$subject" in Revert*|Release*) echo "Not reverting: $subject"; exit 0;; esac
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+  retest:
+    needs: decide
+    if: needs.decide.outputs.go == 'true'
+    uses: ./.github/workflows/tests.yml
+
+  revert:
+    needs: [decide, retest]
+    if: always() && needs.decide.outputs.go == 'true' && needs.retest.result == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="${{ github.event.workflow_run.head_sha }}"
+          git config user.name "StreamTV bot"
+          git config user.email "streamtv-bot@users.noreply.github.com"
+          subject=$(git log -1 --format=%s "$sha")
+          if git revert --no-edit "$sha"; then
+            for i in 1 2 3; do git pull --rebase --no-edit origin main && git push && break; sleep 5; done
+            result="The change was undone automatically, so everything keeps working."
+          else
+            git revert --abort || true
+            result="The change could not be undone automatically (it conflicts with newer changes). No release will be made until the tests pass again."
+          fi
+          gh label create auto-revert --color E3192C --description "Change undone by the tests" 2>/dev/null || true
+          gh issue create --label auto-revert --title "Tests failed: $subject" \
+            --body "The tests failed twice after **$subject** (\`${sha:0:7}\`).
+
+          $result
+
+          Failed run: ${{ github.event.workflow_run.html_url }}"

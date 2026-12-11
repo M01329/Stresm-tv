@@ -65,6 +65,13 @@ var CONFIG = {
   // Seconds to wait for a channel before showing a message (can be patched monthly)
   PLAY_TIMEOUT_SECONDS: 20,
 
+  // Seconds a picture may freeze before the app restarts the stream by itself (can be patched)
+  STALL_SECONDS: 15,
+
+  /* ERROR_URL: anonymous error notes when the app itself hits a problem
+     (server/worker.js › /error). Empty = errors are only kept on the TV. */
+  ERROR_URL: "",
+
   // The video guide (menu › Video guide, and Settings), streamed from your website
   GUIDE_URL: "https://m01329.github.io/Stresm-tv/guide/StreamTV-guide.mp4",
 

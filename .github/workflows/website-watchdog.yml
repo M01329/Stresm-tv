@@ -1,0 +1,65 @@
+# Every 6 hours: checks the live website the way visitors and TV apps use it.
+# If something is wrong it republishes the site and checks again; if it's still
+# wrong it opens an issue ("Website problem"). When it works again, the issue is closed.
+name: Website watchdog
+
+on:
+  schedule:
+    - cron: "29 */6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+  pages: write
+  id-token: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.c.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: |
+          owner="${GITHUB_REPOSITORY%%/*}"; repo="${GITHUB_REPOSITORY#*/}"
+          url="https://${owner,,}.github.io/${repo}/"
+          if python3 tools/site_check.py "$url" | tee check.log; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+          cat check.log >> "$GITHUB_STEP_SUMMARY"
+      - name: Close a solved website problem
+        if: steps.c.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label website-problem --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "The website works again (checked automatically)."
+          done
+
+  redeploy:
+    needs: check
+    if: needs.check.outputs.ok != 'true'
+    uses: ./.github/workflows/deploy-website.yml
+
+  recheck:
+    needs: redeploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check again after republishing
+        id: c
+        run: |
+          sleep 120
+          owner="${GITHUB_REPOSITORY%%/*}"; repo="${GITHUB_REPOSITORY#*/}"
+          url="https://${owner,,}.github.io/${repo}/"
+          if python3 tools/site_check.py "$url" | tee check.log; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+          cat check.log >> "$GITHUB_STEP_SUMMARY"
+      - name: Report a problem that republishing didn't fix
+        if: steps.c.outputs.ok != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create website-problem --color E3192C --description "Website watchdog" 2>/dev/null || true
+          body=$(printf "The website watchdog found a problem and republishing didn't fix it.\n\n\`\`\`\n%s\n\`\`\`\n\nRun: %s" "$(cat check.log)" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          n=$(gh issue list --label website-problem --state open --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "Website problem" --label website-problem --body "$body"; fi

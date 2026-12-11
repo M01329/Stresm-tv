@@ -19,7 +19,8 @@ var Updates = (function () {
   var PATCHABLE = {
     PLAY_TIMEOUT_SECONDS: function (v) { return typeof v === "number" && v >= 5 && v <= 60; },
     GUIDE_URL: function (v) { return typeof v === "string" && /^https:\/\//.test(v); },
-    OWN_PLAYLIST_ENABLED: function (v) { return typeof v === "boolean"; }
+    OWN_PLAYLIST_ENABLED: function (v) { return typeof v === "boolean"; },
+    STALL_SECONDS: function (v) { return typeof v === "number" && v >= 8 && v <= 60; }
   };
 
   function cmp(a, b) {

@@ -32,6 +32,7 @@ jobs:
         env:
           STREAMTV_REPORTS_URL: ${{ secrets.STREAMTV_REPORTS_URL }}
           STREAMTV_FEEDBACK_SUMMARY_URL: ${{ secrets.STREAMTV_FEEDBACK_SUMMARY_URL }}
+          STREAMTV_ERRORS_URL: ${{ secrets.STREAMTV_ERRORS_URL }}
           STREAMTV_REPORTS_KEY: ${{ secrets.STREAMTV_REPORTS_KEY }}
         run: python3 tools/maintenance_report.py > /dev/null
       - name: Open the maintenance issue

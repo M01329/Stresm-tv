@@ -8,6 +8,9 @@
    POST /feedback <- {"version","platform","country","stars","answers":{find,failures,improve}}
                                         in-app review (set CONFIG.FEEDBACK_URL to https://<your-worker>/feedback)
    GET  /feedback-summary -> {"1.1.0":{"count","stars","answers":{…},"platforms":{…}}}  (needs the key)
+   POST /error    <- {"version","platform","message","where"}  anonymous app error note
+                                        (set CONFIG.ERROR_URL to https://<your-worker>/error)
+   GET  /errors   -> [{"version","platform","where","message","count"}]  most frequent first (needs the key)
    Setup: create a KV namespace, bind it as REPORTS, and add a secret REPORTS_KEY.
    No IP addresses or other personal data are stored. */
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
@@ -54,6 +57,37 @@ export default {
       const platform = ["tizen", "webos", "android", "browser"].includes(f.platform) ? f.platform : "other";
       await bump(`fs:${version}:p:${platform}`);
       return json({ ok: true });
+    }
+
+    // Anonymous app error notes: version, TV type, error text, where (no personal data)
+    if (url.pathname === "/error" && request.method === "POST") {
+      let e;
+      try { e = JSON.parse(await request.text()); } catch { return json({ ok: false }, 400); }
+      const version = clean(e.version, 12), msg = String(e.message || "").replace(/https?:\/\/\S+/g, "<address>").slice(0, 140);
+      const where = String(e.where || "").replace(/[^\w.:\/ -]/g, "").slice(0, 60), platform = ["tizen", "webos", "android", "browser"].includes(e.platform) ? e.platform : "other";
+      if (!/^\d+\.\d+\.\d+$/.test(version) || !msg) return json({ ok: false }, 400);
+      const key = `er:${version}:${platform}:${where}|${msg}`.slice(0, 480);
+      const n = parseInt(await env.REPORTS.get(key) || "0", 10);
+      await env.REPORTS.put(key, String(n + 1), { expirationTtl: 60 * 86400 });
+      return json({ ok: true });
+    }
+
+    // Error summary for the monthly report (needs the key)
+    if (url.pathname === "/errors") {
+      if (!env.REPORTS_KEY || request.headers.get("Authorization") !== `Bearer ${env.REPORTS_KEY}`) return json({ error: "unauthorized" }, 401);
+      const out = [];
+      let cursor;
+      do {
+        const page = await env.REPORTS.list({ prefix: "er:", cursor });
+        for (const k of page.keys) {
+          const cut = k.name.indexOf("|"), head = k.name.slice(0, cut), msg = k.name.slice(cut + 1);
+          const [, version, platform, ...w] = head.split(":");
+          out.push({ version, platform, where: w.join(":"), message: msg, count: parseInt(await env.REPORTS.get(k.name) || "0", 10) });
+        }
+        cursor = page.list_complete ? null : page.cursor;
+      } while (cursor);
+      out.sort((a, b) => b.count - a.count);
+      return json(out.slice(0, 50));
     }
 
     // Review summary per app version, for the monthly maintenance (needs the key)

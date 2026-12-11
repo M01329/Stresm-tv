@@ -1,0 +1,3 @@
+- New: a frozen picture restarts by itself
+- New: if StreamTV fails to start twice, it repairs itself and keeps your country and favourites
+- Improved: problems are fixed automatically every day, without waiting for an update

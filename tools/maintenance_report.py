@@ -93,9 +93,33 @@ def main():
 
     if md[-1] != "":
         md.append("")
-    md += ["## 5. What to do", "",
-           "The monthly patching reads this report, fixes failed checks and the most-reported problems, "
-           "runs every test, and saves fixes only when all tests pass. Notes for the next version go in `NEXT_RELEASE.md`.", ""]
+
+    # app errors
+    md += ["## 5. App errors seen on TVs", ""]
+    errs = fetch("STREAMTV_ERRORS_URL")
+    if errs is None:
+        md.append("Not connected yet (set STREAMTV_ERRORS_URL and STREAMTV_REPORTS_KEY).")
+    elif isinstance(errs, dict) and "_error" in errs:
+        md.append(f"Couldn't read errors: {errs['_error']}")
+    elif not errs:
+        md.append("No errors reported. 🎉")
+    else:
+        md += ["| Times | Version | TV | Where | Error |", "|---|---|---|---|---|"]
+        md += [f"| {e['count']} | {e['version']} | {e['platform']} | {e['where']} | {e['message'].replace('|', '/')} |" for e in errs[:15]]
+    md.append("")
+
+    # automatic patch
+    md += ["## 6. Automatic fixes this month", ""]
+    sp = os.path.join(ROOT, "website", "updates", "auto_patch_state.json")
+    hidden = json.load(open(sp)).get("hidden", {}) if os.path.exists(sp) else {}
+    md += [f"- Hidden by the daily auto patch: {k} ({v['country'].upper()}, since {v['since']}, {v['reports']} reports)" for k, v in hidden.items()] or ["- No channels hidden by the auto patch."]
+    md.append("")
+
+    md += ["## 7. What to do", "",
+           "Most problems fix themselves: broken channels are hidden and restored automatically, frozen streams restart, "
+           "the website is republished if it breaks, and changes that break the tests are undone. "
+           "Anything left in this report needs a code change: fix it, run `python3 tests/run_all.py`, and add a line to `NEXT_RELEASE.md`. "
+           "The release on the 1st publishes it.", ""]
     os.makedirs(os.path.join(ROOT, "maintenance"), exist_ok=True)
     out = os.path.join(ROOT, "maintenance", "report.md")
     open(out, "w", encoding="utf-8").write("\n".join(md))

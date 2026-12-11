@@ -152,6 +152,7 @@
 
   /* ---------- onboarding ---------- */
   function renderOnboarding() {
+    startedOk();
     var grid = $("country-grid");
     var region = state.region || {};
     grid.innerHTML = "";
@@ -207,6 +208,7 @@
   }
 
   function showBlocked(code) {
+    startedOk();
     $("blocked-title").textContent = code
       ? "StreamTV isn't available in " + countryInSentence(code) + " yet"
       : "StreamTV isn't available in your country yet";
@@ -224,6 +226,7 @@
 
   /* ---------- home ---------- */
   function openHome() {
+    startedOk();
     show("home");
     var country = Store.get("country");
     $("source-label").textContent = countryName(country) + (Store.get("playlistUrl") ? " + my playlist" : "");
@@ -351,6 +354,11 @@
     if (!state.playList.length) return;
     state.playingIndex = (state.playingIndex + step + state.playList.length) % state.playList.length;
     startCurrent();
+  }
+
+  function startedOk() {
+    if (Store.get("starting")) Store.set("starting", false);
+    if (state.repaired) { state.repaired = false; toast("StreamTV fixed a problem by itself and started normally.", 4500); }
   }
 
   /* ---------- what's new & update notices ---------- */
@@ -565,6 +573,7 @@
     e.classList.remove("hidden");
     showInfo();
   });
+  Player.on("recovering", function () { toast("The picture froze, restarting the channel…", 2500); });
   Player.on("trying-backup", function () { toast("Trying another link for this channel…", 2000); });
   Player.on("failed", function (info) { sendReport(info.channel, info.reason); });
 
@@ -732,6 +741,16 @@
     loader(true, "Checking your country…");
     var pending = 2, region = null;
     Store.set("launches", (Store.get("launches") || 0) + 1);
+    // Self-repair: if the last two starts never reached a screen, clear cached data that might be broken
+    var failed = Store.get("starting") ? (Store.get("failedStarts") || 0) + 1 : 0;
+    if (failed >= 2) {
+      Store.repair();
+      failed = 0;
+      state.repaired = true;
+      if (window.ErrorReports) ErrorReports.send("Self-repair after failed starts", "start");
+    }
+    Store.set("failedStarts", failed);
+    Store.set("starting", true);
     Updates.load(function () { if (--pending === 0) start(region); });
     Region.detect(function (r) { region = r; if (--pending === 0) start(region); });
   }

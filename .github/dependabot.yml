@@ -1,0 +1,10 @@
+# Keeps the GitHub Actions used by the workflows up to date (security fixes,
+# deprecations), so the bots keep running for years without anyone touching them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "Bump"

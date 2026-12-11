@@ -18,7 +18,7 @@ Prints the new version on the last line."""
 import datetime, json, os, re, shutil, subprocess, sys, zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-BOT_SUBJECTS = re.compile(r"^(Channel check|Update channel directory|Directory:|Release \d|Merge |Initial commit)", re.I)
+BOT_SUBJECTS = re.compile(r"^(Channel check|Update channel directory|Directory:|Auto patch|Revert |Website check|Bump |Release \d|Merge |Initial commit)", re.I)
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 

@@ -17,6 +17,15 @@ check("server: report list needs the key", r.status === 401);
 r = await call("/reports", { headers: { Authorization: "Bearer secret" } });
 check("server: reports counted per channel", (await r.json()).nl["news24.nl"] === 3);
 
+r = await call("/error", { method: "POST", body: JSON.stringify({ version: "1.1.0", platform: "tizen", message: "x is undefined at https://secret.example/a?b=1", where: "app.js:12" }) });
+if (r.status !== 404) {
+  await call("/error", { method: "POST", body: JSON.stringify({ version: "1.1.0", platform: "tizen", message: "x is undefined at https://secret.example/a?b=1", where: "app.js:12" }) });
+  r = await call("/errors", { headers: { Authorization: "Bearer secret" } });
+  const errs = await r.json();
+  check("server: app errors counted, web addresses removed", errs.length === 1 && errs[0].count === 2 && !errs[0].message.includes("secret.example") && errs[0].where === "app.js:12");
+  r = await call("/errors");
+  check("server: error list needs the key", r.status === 401);
+}
 const fb = { version: "1.1.0", platform: "tizen", country: "nl", stars: 4, answers: { find: "easy", failures: "sometimes", improve: "speed" }, comment: "" };
 r = await call("/feedback", { method: "POST", body: JSON.stringify(fb) });
 if (r.status === 404) { console.log("SKIP feedback endpoint not present"); }
