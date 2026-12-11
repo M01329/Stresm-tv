@@ -61,8 +61,9 @@ def main():
         items.sort(key=lambda c: c["name"].lower())
         with open(os.path.join(OUT, code + ".json"), "w", encoding="utf-8") as f:
             json.dump(items, f, ensure_ascii=False, separators=(",", ":"))
-        iso = "GB" if code == "uk" else code.upper()
-        index.append({"code": code, "name": countries.get(iso, {}).get("name", iso), "count": len(items)})
+        info = countries.get(code.upper()) or countries.get("GB" if code == "uk" else "") or {}
+        name = info.get("name") or ("United Kingdom" if code == "uk" else code.upper())
+        index.append({"code": code, "name": name, "count": len(items)})
     index.sort(key=lambda c: c["name"])
     with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, ensure_ascii=False, indent=0)

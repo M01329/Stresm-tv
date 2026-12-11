@@ -365,11 +365,6 @@
 "count": 4
 },
 {
-"code": "uk",
-"name": "GB",
-"count": 597
-},
-{
 "code": "ga",
 "name": "Gabon",
 "count": 19
@@ -1093,6 +1088,11 @@
 "code": "ae",
 "name": "United Arab Emirates",
 "count": 134
+},
+{
+"code": "uk",
+"name": "United Kingdom",
+"count": 597
 },
 {
 "code": "us",
