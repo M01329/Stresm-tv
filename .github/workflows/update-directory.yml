@@ -7,7 +7,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: ["tools/update_directory.py"]   # also runs on the very first upload
+    paths: ["tools/update_directory.py", ".github/workflows/update-directory.yml"]   # also runs when this bot is changed
 
 permissions:
   contents: write
