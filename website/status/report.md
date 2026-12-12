@@ -1,4 +1,4 @@
-# Channel check – 12 Dec 2026 10:32 UTC
+# Channel check – 12 Dec 2026 13:34 UTC
 
 ## NL – 0 of 0 channels shown  ⚠ checked from outside the country
 
