@@ -17,7 +17,7 @@
 {
 "code": "dz",
 "name": "Algeria",
-"count": 44
+"count": 46
 },
 {
 "code": "as",
@@ -162,7 +162,7 @@
 {
 "code": "bg",
 "name": "Bulgaria",
-"count": 148
+"count": 149
 },
 {
 "code": "bf",
@@ -187,7 +187,7 @@
 {
 "code": "ca",
 "name": "Canada",
-"count": 617
+"count": 633
 },
 {
 "code": "cv",
@@ -212,7 +212,7 @@
 {
 "code": "cl",
 "name": "Chile",
-"count": 492
+"count": 493
 },
 {
 "code": "cn",
@@ -222,7 +222,7 @@
 {
 "code": "co",
 "name": "Colombia",
-"count": 503
+"count": 507
 },
 {
 "code": "km",
@@ -267,7 +267,7 @@
 {
 "code": "cd",
 "name": "Democratic Republic of the Congo",
-"count": 186
+"count": 199
 },
 {
 "code": "dk",
@@ -302,7 +302,7 @@
 {
 "code": "eg",
 "name": "Egypt",
-"count": 116
+"count": 117
 },
 {
 "code": "sv",
@@ -322,7 +322,7 @@
 {
 "code": "ee",
 "name": "Estonia",
-"count": 64
+"count": 65
 },
 {
 "code": "et",
@@ -352,7 +352,7 @@
 {
 "code": "fr",
 "name": "France",
-"count": 561
+"count": 566
 },
 {
 "code": "gf",
@@ -382,7 +382,7 @@
 {
 "code": "de",
 "name": "Germany",
-"count": 681
+"count": 683
 },
 {
 "code": "gh",
@@ -397,7 +397,7 @@
 {
 "code": "gr",
 "name": "Greece",
-"count": 221
+"count": 222
 },
 {
 "code": "gl",
@@ -457,7 +457,7 @@
 {
 "code": "hu",
 "name": "Hungary",
-"count": 183
+"count": 189
 },
 {
 "code": "is",
@@ -487,12 +487,12 @@
 {
 "code": "ie",
 "name": "Ireland",
-"count": 82
+"count": 79
 },
 {
 "code": "il",
 "name": "Israel",
-"count": 142
+"count": 164
 },
 {
 "code": "it",
@@ -622,7 +622,7 @@
 {
 "code": "ml",
 "name": "Mali",
-"count": 48
+"count": 47
 },
 {
 "code": "mt",
@@ -692,7 +692,7 @@
 {
 "code": "mz",
 "name": "Mozambique",
-"count": 52
+"count": 53
 },
 {
 "code": "mm",
@@ -832,12 +832,12 @@
 {
 "code": "qa",
 "name": "Qatar",
-"count": 87
+"count": 95
 },
 {
 "code": "cg",
 "name": "Republic of the Congo",
-"count": 25
+"count": 26
 },
 {
 "code": "re",
@@ -852,12 +852,12 @@
 {
 "code": "ru",
 "name": "Russia",
-"count": 897
+"count": 896
 },
 {
 "code": "rw",
 "name": "Rwanda",
-"count": 27
+"count": 28
 },
 {
 "code": "sh",
@@ -912,7 +912,7 @@
 {
 "code": "rs",
 "name": "Serbia",
-"count": 353
+"count": 354
 },
 {
 "code": "sc",
@@ -972,7 +972,7 @@
 {
 "code": "es",
 "name": "Spain",
-"count": 646
+"count": 647
 },
 {
 "code": "lk",
@@ -982,7 +982,7 @@
 {
 "code": "sd",
 "name": "Sudan",
-"count": 31
+"count": 32
 },
 {
 "code": "sr",
@@ -1007,7 +1007,7 @@
 {
 "code": "sy",
 "name": "Syria",
-"count": 30
+"count": 31
 },
 {
 "code": "tw",
@@ -1087,17 +1087,17 @@
 {
 "code": "ae",
 "name": "United Arab Emirates",
-"count": 134
+"count": 139
 },
 {
 "code": "uk",
 "name": "United Kingdom",
-"count": 597
+"count": 590
 },
 {
 "code": "us",
 "name": "United States",
-"count": 4977
+"count": 4995
 },
 {
 "code": "uy",
@@ -1142,7 +1142,7 @@
 {
 "code": "ye",
 "name": "Yemen",
-"count": 22
+"count": 25
 },
 {
 "code": "zm",
