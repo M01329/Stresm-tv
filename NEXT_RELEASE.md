@@ -1,4 +1,0 @@
-- New: a frozen picture restarts by itself
-- New: if HeimvuTV fails to start twice, it repairs itself and keeps your country and favourites
-- Improved: problems are fixed automatically every day, without waiting for an update
-- New: StreamTV is now called HeimvuTV

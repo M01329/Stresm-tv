@@ -1,12 +1,11 @@
 {
- "version": "1.1.0",
- "date": "2026-12-11",
- "name": "December 2026",
- "notes": [
-  "New: a video guide in the menu that shows how everything works",
-  "New: rate HeimvuTV and answer three quick questions so we can improve it",
-  "New: see what's new after every update, and get told when a newer version is out",
-  "Fixed: every Settings button can now be reached with the remote",
-  "Improved: channels are checked every 3 hours, and broken ones switch to a backup link"
- ]
+  "version": "1.2.0",
+  "date": "2027-01-01",
+  "name": "January 2027",
+  "notes": [
+    "New: a frozen picture restarts by itself",
+    "New: if HeimvuTV fails to start twice, it repairs itself and keeps your country and favourites",
+    "Improved: problems are fixed automatically every day, without waiting for an update",
+    "New: StreamTV is now called HeimvuTV"
+  ]
 }
